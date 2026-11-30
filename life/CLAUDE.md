@@ -610,7 +610,8 @@ Runs are still ticked from Garmin (`session:run`). Tested live on 30 Nov (Full B
 - **Goal pace marker** (the line on the progress bar) uses `goalExpectedExact()` (unrounded), so it moves a little every day; the whole-percent figure in the text is unchanged. The goal maths moved to `js/goalmath.js` (pure, tested; `lib.js` re-exports it).
 - **A steps goal never reads 100% from ticking steps** (`goalPct` caps at 99) until you press Mark achieved (then 100), because repeating commitments or more steps may follow; the goal page says so when every step is ticked. Numeric goals are unchanged.
 - **Blank page after a deploy (fixed 2026-11-30):** the worker's network-first fetch used the browser's HTTP cache (GitHub Pages sends `max-age=600`), so right after a release a new module could load next to a stale cached one that lacked an export, the module graph failed and the app stayed blank. Same-origin requests in `networkFirst` now use `cache: 'no-cache'` (revalidate). Until a device has the new worker, a hard refresh (Ctrl+Shift+R) or waiting ten minutes clears it.
-- `sw.js` `VERSION` is `v32`, `BUILD` `2026-11-30b`.
+- **Blank page when signed out (fixed 2026-11-30):** `main.js` skipped the first session answer when it was "signed out" (`lastUser` started as `null`, the same as a signed-out answer), so neither the sign-in screen nor the app was ever shown; a session that had expired looked like a dead blank page. `lastUser` now starts `undefined`.
+- `sw.js` `VERSION` is `v33`, `BUILD` `2026-11-30c`.
 
 ## Not built yet
 
