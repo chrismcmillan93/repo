@@ -2,7 +2,6 @@
 // A slip restarts the current count but never erases the run before it (see streaks.js).
 // Private by design: nothing here is in notifications, a name can be shown on Today as
 // something else (or not at all), and the offline copy is not kept (sw.js).
-import { LIFE_START } from '../start.js';
 import * as store from '../store.js';
 import { esc, bar, pill, wire, formData, empty, options } from '../ui.js';
 import { todayStr, formatDateShort, toast } from '../fit/utils.js';
@@ -150,8 +149,9 @@ export async function render(root, params){
     return `<section class="panel"><h2>${q ? `Edit ${esc(q.name)}` : 'Give something up'}</h2>
       <form class="stack" data-act="quitsave" data-id="${q ? q.id : ''}">
         <div class="wrapf"><label class="lab" style="flex:1 1 180px">What are you giving up?<input class="field" name="name" required value="${esc(v.name)}" placeholder="e.g. Alcohol"></label>
-          <label class="lab">Start date<input class="field" type="date" name="started_on" required min="${LIFE_START}" value="${v.started_on < LIFE_START ? (today < LIFE_START ? LIFE_START : today) : v.started_on}"></label>
+          <label class="lab">Start date<input class="field" type="date" name="started_on" required value="${v.started_on}"></label>
           <label class="lab">Goal in days (optional)<input class="field" style="width:9em" type="number" min="1" max="3650" name="target_days" value="${v.target_days || ''}"></label></div>
+        <p class="hint">Already stopped? Pick the day you actually stopped, even if it was months ago, and the count starts from there.</p>
         <label class="lab">Why it matters to you (optional)<input class="field" name="why" value="${esc(v.why)}" placeholder="A line you'll want to read on a hard day"></label>
         <div class="wrapf"><label class="check"><input type="checkbox" name="show_today" ${v.show_today ? 'checked' : ''}> Show on Today</label>
           <label class="lab" style="flex:1 1 200px">Show on Today as (optional)<input class="field" name="alias" value="${esc(v.alias)}" placeholder="a different word, so it's discreet"></label></div>
