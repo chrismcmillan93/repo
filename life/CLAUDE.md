@@ -624,6 +624,14 @@ Events -> **UFC** tab (`#/events/ufc`): the next 8 Monday-to-Sunday weeks (this 
 "Couldn't load the schedule" with Try again, and the rest of Events is unaffected. A bout's start time is the card segment's time; ESPN often only lists the main card once a card is announced.
 `sw.js` `VERSION` is `v35`, `BUILD` `2026-11-30e`.
 
+## Diet tab and meal prep (2026-11-30)
+
+Reviewed the old Fitness app first (see `git show cab0202^:fitness/js/views/week.js` and `plan.js`): its **Week** screen had *Prep tasks* and *Shopping list* (ticks in `fitness.week_list_ticks`), and its **Plan** screen had the **Nutrition** section (day-type tabs, scaled meals, rules). Life had kept only the shopping list (Lists -> Shopping); the prep tasks (`buildPrepTasks` in `fit/weekLists.js`) and the plan view were not shown. Now:
+- **Health -> Diet** (`views/diet.js`): a tab per day type (lift, run, long run, sunday), every meal with its foods, quantities and macros scaled to your current weight (same `buildDay` as Today), the day total, which weekday is which type, and the plan's rules (collapsed). Opens on today's type. Read-only.
+- **Meal prep** (`views/mealprep.js`), a panel under the Week page (`#/week`): the two cooking sessions (Monday to Wednesday, prepped Sunday evening or Monday morning; Thursday to Sunday, prepped Wednesday or Thursday), each with a tick for every job (mince, chicken, rice, sweet potatoes, veg, gels) showing the week's own quantities, a progress bar, "Done" when all are ticked, and "Tick the whole session". From **Friday** the coming week's list also shows (Sunday's session cooks for it). Ticks are `week_list_ticks` rows with `list = 'prep'`, per week. Hidden outside the nutrition plan. The Week page's own content now draws into `#weekmain` so ticking here never reloads it.
+- The shopping list is unchanged (Lists -> Shopping). Not done: a Today nudge on prep days.
+- `sw.js` `VERSION` is `v36`, `BUILD` `2026-11-30f`.
+
 ## Not built yet
 
 (The day swap is on both Today and Health → Day: `fit/day.js` shows it in compact and full mode.)
