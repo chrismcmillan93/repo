@@ -219,6 +219,8 @@ table.plan td.today { outline: 2px solid var(--accent); outline-offset: -2px }
 /* second build: review, playbook, notes, progress, posters, settings */
 .offline { margin: 0; padding: 6px max(16px, env(safe-area-inset-left, 0px)); background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 600; text-align: center }
 textarea.field { width: 100%; resize: vertical; font: inherit; line-height: 1.45 }
+.stagesel { flex: 0 0 auto; padding: 4px 8px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer }
+.stagesel.goal { border-color: var(--accent) } .stagesel.good { border-color: var(--good) }
 .field.title { font: 700 18px var(--display) }
 .gh { display: flex; gap: 8px; justify-content: space-between; align-items: baseline }
 .gh b { min-width: 0 }

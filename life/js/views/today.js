@@ -20,6 +20,7 @@ import { loadSpike } from '../loadspike.js';
 import { picsStatus } from '../progressPics.js';
 import { loadMoneySummary, moneyNudges } from './money.js';
 import { LIFE_START } from '../start.js';
+import { nowOn, stageLabel } from '../books.js';
 import { raceCountdown, countdownText } from '../training.js';
 
 export async function render(root){
@@ -62,7 +63,9 @@ export async function render(root){
     // Money (private): only fetched while the app lock is open, and never able to break Today.
     let money = null;
     try { if (!privateBlocked()) money = await loadMoneySummary(); } catch (_) { money = null; }
-    d = { money, pics, mood, spike, niggles, quits, cfg, goals, tasks, habits, checks, closed: closed.length > 0, coming, reviewsDue, commits, steps, byId: Object.fromEntries(goals.map((g) => [g.id, g])) };
+    let books = [];
+    try { books = nowOn(await store.books.list((q) => q.eq('status', 'reading').order('created_at'))); } catch (_) { books = []; }
+    d = { books, money, pics, mood, spike, niggles, quits, cfg, goals, tasks, habits, checks, closed: closed.length > 0, coming, reviewsDue, commits, steps, byId: Object.fromEntries(goals.map((g) => [g.id, g])) };
   }
 
   const dueToday = () => d.tasks.filter((t) => t.due_date === today || t.top_date === today);
@@ -83,6 +86,7 @@ export async function render(root){
     if (wk && isoDow(today) >= 1) out.push(`<div class="nudge warn"><p>${esc(periodLabel('week', wk.start))} hasn't been reviewed. It takes ten minutes and sets this week up.</p><div class="btns"><a class="btn sm" href="#/review">Review it</a></div></div>`);
     d.reviewsDue.filter((r) => r.type !== 'week').forEach((r) => out.push(`<div class="nudge warn"><p>${esc(periodLabel(r.type, r.start))} is over. Time for the ${r.type}ly review.</p><div class="btns"><a class="btn sm" href="#/review">Review it</a></div></div>`));
     d.goals.forEach((g) => {
+      if (g.start_date > today) return; // not started yet: nothing to commit to or to have stalled
       const pct = goalPct(g, d.steps);
       if (goalState(g, pct, goalExpected(g)) === 'stalled') {
         out.push(`<div class="nudge"><p><b>${esc(g.title)}</b> has had no progress in ${quietDays(g, today)} days.</p><div class="btns"><a class="btn sm" href="#/goals/${g.id}">Open goal</a></div></div>`);
@@ -150,6 +154,9 @@ export async function render(root){
     const qEl = root.querySelector('#quits');
     qEl.hidden = !d.quits.length;
     qEl.innerHTML = d.quits.length ? `<h2>Giving up <small><a href="#/quit">Open</a></small></h2>${d.quits.map((q) => `<div class="row"><span class="rt"><span class="rtitle">${esc(q.label)}</span></span>${q.upcoming ? `<span class="right">Starts ${q.upcoming === 1 ? 'tomorrow' : `in ${q.upcoming} days`}</span>` : `<span class="right"><b class="big sm">${q.days}</b> day${q.days === 1 ? '' : 's'}</span><a class="btn sm ghost" href="#/quit/${q.id}">I slipped</a>`}</div>`).join('')}` : '';
+    const bEl = root.querySelector('#books');
+    bEl.hidden = !d.books.length;
+    bEl.innerHTML = d.books.length ? `<h2>Books <small><a href="#/lists/books">Open</a></small></h2>${d.books.map((b) => `<div class="row"><span class="rt"><span class="rtitle">${esc(b.title)}</span><span class="rmeta">${b.author ? `<span>${esc(b.author)}</span>` : ''}${b.started_on ? `<span>since ${formatDateShort(b.started_on)}</span>` : ''}</span></span>${pill(stageLabel(b.status, b.format), 'goal')}</div>`).join('')}` : '';
     const m = d.mood || {};
     const scale = (k, label) => `<div class="moodrow"><span class="moodlab">${label}</span><div class="seg sm" role="group" aria-label="${label}, 1 low to 5 high">${[1, 2, 3, 4, 5].map((v) => `<button type="button" class="${m[k] === v ? 'on' : ''}" data-act="mood" data-k="${k}" data-v="${v}" aria-pressed="${m[k] === v}">${v}</button>`).join('')}</div></div>`;
     root.querySelector('#mood').innerHTML = `<h2>How are you feeling? <small>1 low, 5 high. Tap again to clear</small></h2>${scale('energy', 'Energy')}${scale('mood', 'Mood')}`;
@@ -166,7 +173,7 @@ export async function render(root){
     <section class="panel" id="weekcard"></section>
     <section class="panel" id="commits"></section>
     <section class="panel"><h2>Training and food <small><a href="#/health">Open Health</a></small></h2><p class="push" id="edale" hidden></p><div id="fit"></div></section>
-    <section class="panel" id="habits"></section><section class="panel" id="quits" hidden></section><section class="panel" id="coming"></section></div></div>`;
+    <section class="panel" id="habits"></section><section class="panel" id="books" hidden></section><section class="panel" id="quits" hidden></section><section class="panel" id="coming"></section></div></div>`;
 
   const refresh = async () => { await load(); draw(); };
   const mountFit = () => mountDay(root.querySelector('#fit'), today, { compact: true, onChange: async () => { await syncFit(weekStart, d.goals); d.commits = await weekCommitments(weekStart); draw(); } });

@@ -32,6 +32,21 @@ export function advance(book, today, rating = null){
   return { status: 'to_read', started_on: null, finished_on: null, rating: null };
 }
 
+// The change for moving a book straight to any stage (the stage menu). To read clears the dates and rating, Reading keeps
+// the started date (or sets it today) and clears the finish, Read sets the finish date and the rating (1-5, or none).
+export function moveTo(book, status, today, rating = null){
+  if (status === 'to_read') return { status: 'to_read', started_on: null, finished_on: null, rating: null };
+  if (status === 'reading') return { status: 'reading', started_on: book.started_on || today, finished_on: null, rating: null };
+  const r = Number(rating);
+  return { status: 'read', finished_on: today, started_on: book.started_on || today, rating: r >= 1 && r <= 5 ? Math.round(r) : null };
+}
+
+// What Today shows: the books you are reading or listening to now (audiobooks last), never up next or finished.
+export function nowOn(books){
+  const g = groupBooks(books);
+  return [...g.reading, ...g.listening];
+}
+
 const byCreated = (a, b) => (a.created_at || '').localeCompare(b.created_at || '');
 
 // The three groups the list shows: now (reading and listening kept apart), up next, and finished (newest first).

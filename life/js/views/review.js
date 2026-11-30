@@ -6,7 +6,7 @@ import * as store from '../store.js';
 import { esc, bar, pill, wire, formData, empty, options } from '../ui.js';
 import { todayStr, addDays, startOfWeek, formatDateShort, toast } from '../fit/utils.js';
 import { awayUntil, isAway, endInBreak } from '../away.js';
-import { goalPct, goalExpected, goalState, STATE, keptPct } from '../lib.js';
+import { goalPct, goalExpected, goalExpectedExact, goalState, STATE, keptPct } from '../lib.js';
 import { weekVerdict } from '../verdict.js';
 
 const TYPES = [['week', 'Week'], ['month', 'Month'], ['quarter', 'Quarter']];
@@ -102,7 +102,7 @@ async function flow(outer, id){
       ${wins.length ? `<p class="sub">Wins</p>${wins.map((w) => `<div class="row"><span class="rt"><span class="rtitle">${esc(w.title)}</span></span></div>`).join('')}` : ''}</section>
     <section class="panel"><h2>2. Each goal <small>Worst first</small></h2>
       ${rows.length ? rows.map(({ g, pct, exp, st }) => { const x = byGoal[g.id] || {};
-        return `<form class="goalrev" data-act="goal" data-goal="${g.id}" data-pct="${pct}"><div class="gh"><b>${esc(g.title)}</b>${pill(STATE[st][0], STATE[st][1])}</div>${bar(pct, exp, STATE[st][1])}
+        return `<form class="goalrev" data-act="goal" data-goal="${g.id}" data-pct="${pct}"><div class="gh"><b>${esc(g.title)}</b>${pill(STATE[st][0], STATE[st][1])}</div>${bar(pct, goalExpectedExact(g), STATE[st][1])}
           <span class="hint">${pct}% done${exp != null ? `, ${exp}% expected` : ''}</span>
           <div class="wrapf"><label class="lab">How did it go?<select class="field" name="rating" ${dis}>${options([5, 4, 3, 2, 1].map((n) => [n, `${n} / 5`]), x.rating, 'Rate it')}</select></label>
           <label class="lab">Decision<select class="field" name="decision" ${dis}>${options(DECISIONS, x.decision, 'Choose')}</select></label></div>

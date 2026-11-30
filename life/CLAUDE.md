@@ -602,6 +602,15 @@ The app (`fit/day.js` `hevyHtml`) shows what Hevy has for the day: "Ticked from 
 or, on a day with no lift planned, "You lifted today ... use Swap with another day" (the swap section opens). Once swapped so the day matches, the next sync ticks it.
 Runs are still ticked from Garmin (`session:run`). Tested live on 30 Nov (Full Body #1 ticked).
 
+## Today books, stage menu, goal fixes (2026-11-30)
+
+- **Today** has a **Books** panel (`#books`, hidden when empty) listing what you are reading or listening to (author, "since" date, stage pill, link to Lists -> Books); to read and finished are never shown (`nowOn()` in `books.js`).
+- **Books stage** is now a menu on each row (To read / Reading / Read, or To listen / Listening / Listened), not a next-stage button: `moveTo()` sets any stage; choosing Read opens the rating panel (and "also mark the goal achieved") first.
+- **No "no commitment" nudge for a goal that has not started** (`start_date > today`): Today skips it entirely, including the stalled check.
+- **Goal pace marker** (the line on the progress bar) uses `goalExpectedExact()` (unrounded), so it moves a little every day; the whole-percent figure in the text is unchanged. The goal maths moved to `js/goalmath.js` (pure, tested; `lib.js` re-exports it).
+- **A steps goal never reads 100% from ticking steps** (`goalPct` caps at 99) until you press Mark achieved (then 100), because repeating commitments or more steps may follow; the goal page says so when every step is ticked. Numeric goals are unchanged.
+- `sw.js` `VERSION` is `v31`, `BUILD` `2026-11-30a`.
+
 ## Not built yet
 
 (The day swap is on both Today and Health → Day: `fit/day.js` shows it in compact and full mode.)
