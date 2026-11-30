@@ -15,9 +15,17 @@ function qty(f){
   return f.unit === 'g' ? `${f.quantity} g` : f.unit === 'whole' ? `${f.quantity}` : `${f.quantity} ${f.unit || ''}`.trim();
 }
 
-function mealHtml(m){
-  return `<div class="stack"><p class="sub">${esc(m.name)}${m.time_label ? ` · ${esc(m.time_label)}` : ''} <span class="hint">${m.kcal} kcal · ${m.protein_g} g protein</span></p>
-    ${m.foods.map((f) => `<div class="row ${f.is_swap_option ? 'swap' : ''}"><span class="rt"><span class="rtitle">${f.is_swap_option ? '<em>Swap: </em>' : ''}${esc(f.name)}</span><span class="rmeta"><span>${f.kcal ?? 0} kcal</span><span>${f.protein_g ?? 0}g protein</span><span>${f.carbs_g ?? 0}g carbs</span><span>${f.fat_g ?? 0}g fat</span></span></span><span class="right">${esc(qty(f))}</span></div>`).join('')}</div>`;
+const food = (f) => `<li class="${f.is_swap_option ? 'swap' : ''}"><span><b>${esc(f.name)}</b><em>${f.kcal ?? 0} kcal · ${f.protein_g ?? 0}g protein · ${f.carbs_g ?? 0}g carbs · ${f.fat_g ?? 0}g fat</em></span><span class="qty">${esc(qty(f))}</span></li>`;
+
+// One meal as a dropdown (the same look as Today's meals, without the eaten tick): name, time, kcal and protein on the
+// line, foods inside.
+function mealHtml(m, dayKey, i){
+  const main = m.foods.filter((f) => !f.is_swap_option), swaps = m.foods.filter((f) => f.is_swap_option);
+  return `<div class="meal"><details class="drop" data-k="diet-${esc(dayKey)}-${i}"><summary><span class="rtitle">${esc(m.name)}</span> <span class="hint">${esc(m.time_label || '')}</span>
+      <span class="mm">${m.kcal} kcal · ${m.protein_g}g protein</span></summary>
+      <ul class="foods">${main.map(food).join('')}</ul>
+      ${swaps.length ? `<p class="sub">Or swap the protein for</p><ul class="foods">${swaps.map(food).join('')}</ul>` : ''}
+    </details></div>`;
 }
 
 function rulesHtml(plan){
@@ -48,7 +56,8 @@ export async function renderDiet(body){
     body.innerHTML = `<section class="panel"><h2>Your diet <small>${esc(nut.plan.title || 'Nutrition plan')}</small></h2>
         <div class="seg">${nut.dayTypeList.map((t) => `<button type="button" class="${t.key === active ? 'on' : ''}" data-act="dietday" data-id="${esc(t.key)}">${esc(t.label)}${t.key === todayKey ? ' · today' : ''}</button>`).join('')}</div>
         <p class="hint">${esc(describeScaling(day, weightInfo))}${day.appliesTo ? ` Applies to: ${esc(day.appliesTo)}.` : ''}</p>
-        ${day.meals.map(mealHtml).join('')}
+        ${day.meals.map((m, i) => mealHtml(m, day.key, i)).join('')}
+        <div class="btns"><button type="button" class="btn sm" data-act="dietopen">Open all meals</button><button type="button" class="btn sm" data-act="dietclose">Close all</button></div>
         <div class="row"><span class="rt"><span class="rtitle"><b>Day total</b></span><span class="rmeta"><span>${esc(dayTotalsLine(day.totals))}</span></span></span></div>
         ${day.key === 'long_run_day' ? '<p class="hint">Long run days also move with that week\'s long run distance; Today and Week apply it.</p>' : ''}</section>
       <section class="panel"><h2>Which day is which</h2>${DOW.map((d) => { const k = nut.plan.week_map[d], t = nut.dayTypes[k]; return t ? `<div class="row"><span class="rt"><span class="rtitle">${FULL[d]}</span></span><span class="right">${esc(t.label)}</span></div>` : ''; }).join('')}
@@ -56,5 +65,8 @@ export async function renderDiet(body){
       ${rulesHtml(nut.plan)}`;
   };
   draw();
-  wire(body, { dietday(n){ const open = new Set(Array.from(body.querySelectorAll('details[open]')).map((d) => d.dataset.k)); active = n.dataset.id; draw(); body.querySelectorAll('details').forEach((d) => { if (open.has(d.dataset.k)) d.open = true; }); } });
+  wire(body, {
+    dietopen(){ body.querySelectorAll('.meal details').forEach((d) => { d.open = true; }); },
+    dietclose(){ body.querySelectorAll('.meal details').forEach((d) => { d.open = false; }); },
+    dietday(n){ const open = new Set(Array.from(body.querySelectorAll('details[open]')).map((d) => d.dataset.k)); active = n.dataset.id; draw(); body.querySelectorAll('details').forEach((d) => { if (open.has(d.dataset.k)) d.open = true; }); } });
 }
