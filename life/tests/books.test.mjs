@@ -54,3 +54,16 @@ test('finished line shows stars and the right verb', () => {
   assert.equal(finishedLine({ rating: null, format: 'book', finished_on: '12' }, f), 'read, finished D12');
   assert.equal(finishedLine({ rating: 5, format: 'book', finished_on: null }, f), '★★★★★ · read');
 });
+
+import { moveTo, nowOn } from '../js/books.js';
+test('moveTo: any stage straight from the menu', () => {
+  assert.deepEqual(moveTo({ status: 'to_read' }, 'reading', '2026-12-01'), { status: 'reading', started_on: '2026-12-01', finished_on: null, rating: null });
+  assert.equal(moveTo({ status: 'read', started_on: '2026-11-01' }, 'reading', '2026-12-01').started_on, '2026-11-01'); // back to reading keeps the start
+  assert.deepEqual(moveTo({ status: 'reading', started_on: '2026-12-01' }, 'to_read', 'x'), { status: 'to_read', started_on: null, finished_on: null, rating: null });
+  assert.deepEqual(moveTo({ status: 'to_read' }, 'read', '2026-12-20', 5), { status: 'read', finished_on: '2026-12-20', started_on: '2026-12-20', rating: 5 });
+  assert.equal(moveTo({ status: 'reading' }, 'read', '2026-12-20', 9).rating, null);
+});
+test('nowOn: only reading and listening, books before audiobooks', () => {
+  const list = [{ id: 1, status: 'to_read', format: 'book' }, { id: 2, status: 'read', format: 'book' }, { id: 3, status: 'reading', format: 'audio', created_at: 'a' }, { id: 4, status: 'reading', format: 'book', created_at: 'b' }];
+  assert.deepEqual(nowOn(list).map((b) => b.id), [4, 3]);
+});

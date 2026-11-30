@@ -5,7 +5,7 @@ import * as store from '../store.js';
 import { esc, bar, pill, wire, formData, empty, options } from '../ui.js';
 import { todayStr, startOfWeek, formatDateShort, toast, addDays } from '../fit/utils.js';
 import { goalActions, dueLabel } from '../goalactions.js';
-import { goalPct, goalExpected, goalState, STATE, needLine, daysBetween, setTaskDone, touchGoal, keptPct, weekCommitments, quietDays } from '../lib.js';
+import { goalPct, goalExpected, goalExpectedExact, goalState, STATE, needLine, daysBetween, setTaskDone, touchGoal, keptPct, weekCommitments, quietDays } from '../lib.js';
 import { syncFit } from '../fit/feed.js';
 import { commitRow, commitFormHtml, commitActs } from './shared.js';
 
@@ -61,7 +61,8 @@ export async function render(root, params){
       ${g.why ? `<p class="hint">${esc(g.why)}</p>` : ''}
       ${alerts.map((a) => `<div class="nudge ${st === 'stalled' ? '' : 'warn'}"><p>${esc(a)}</p></div>`).join('')}
       <div class="ladder">
-        <div class="rung"><div class="lv">Long term</div><div class="body"><span>${pct}% done${exp != null ? `, ${exp}% expected by today` : ''} ${pill(STATE[st][0], STATE[st][1])}${g.status === 'paused' ? pill('Paused') : ''}</span>${bar(pct, exp, STATE[st][1])}
+        <div class="rung"><div class="lv">Long term</div><div class="body"><span>${pct}% done${exp != null ? `, ${exp}% expected by today` : ''} ${pill(STATE[st][0], STATE[st][1])}${g.status === 'paused' ? pill('Paused') : ''}</span>${bar(pct, goalExpectedExact(g), STATE[st][1])}
+          ${steps.length && steps.every((s) => s.done_on) && g.status !== 'achieved' ? '<p class="hint">Every step is ticked. The goal stays open because repeating actions or new steps may follow. Use Mark achieved below when it is really finished.</p>' : ''}
           ${g.measure === 'numeric' ? `<form class="add" data-act="value"><label class="lab" style="flex:1">Now (${esc(g.unit)}), from ${g.start_value ?? '?'} to ${g.target_value ?? '?'}<input class="field" type="number" step="any" name="v" value="${g.current_value ?? g.start_value ?? ''}" ${g.auto_source === 'fitness_weight' ? 'disabled' : ''}></label>${g.auto_source === 'fitness_weight' ? '<span class="hint">Set by your weigh-ins</span>' : '<button class="btn">Update</button>'}</form>` : ''}</div></div>
         ${LEVELS.map(rung).join('')}
         <div class="rung"><div class="lv">Add a step</div><div class="body"><form class="add wrapf" data-act="addstep"><input class="field" name="title" required placeholder="What has to be true?" aria-label="Step">
@@ -84,7 +85,7 @@ export async function render(root, params){
     const g = d.goals.find((x) => x.id === sel);
     const list = d.goals.map((x) => { const pct = goalPct(x, d.steps), exp = goalExpected(x), st = x.status === 'achieved' ? 'done' : goalState(x, pct, exp);
       return `<button class="goalbtn ${x.id === sel ? 'on' : ''}" data-act="pick" data-id="${x.id}"><span class="gh"><b>${esc(x.title)}</b>${x.status === 'paused' ? pill('Paused') : pill(STATE[st][0], STATE[st][1])}</span>
-        ${bar(pct, exp, STATE[st][1])}<span class="rmeta"><span>${esc(x.area)}</span>${x.target_date ? `<span>Due ${formatDateShort(x.target_date)}</span>` : ''}<span>${pct}% done${exp != null ? `, ${exp}% expected` : ''}</span></span></button>`; }).join('');
+        ${bar(pct, goalExpectedExact(x), STATE[st][1])}<span class="rmeta"><span>${esc(x.area)}</span>${x.target_date ? `<span>Due ${formatDateShort(x.target_date)}</span>` : ''}<span>${pct}% done${exp != null ? `, ${exp}% expected` : ''}</span></span></button>`; }).join('');
     root.innerHTML = `<div class="cols g"><section class="panel"><h2>Goals <small>The line marks where you should be today</small></h2>
       ${list || empty('No goals yet. Add one to get started.')}
       <div class="btns"><button class="btn pri" data-act="new">New goal</button></div></section>

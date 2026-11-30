@@ -5,28 +5,8 @@ export { quietDays };
 import { todayStr, addDays, parseLocalDate, formatDateShort, startOfWeek, isoDow } from './fit/utils.js';
 import { FIRST_WEEK, LIFE_START } from './start.js';
 
-const DAY = 86400000;
-export function daysBetween(a, b){
-  return Math.round((parseLocalDate(b).getTime() - parseLocalDate(a).getTime()) / DAY);
-}
-const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
-
-// Percent complete: numeric goals from start/current/target, otherwise the share of steps done.
-export function goalPct(g, steps){
-  if (g.measure === 'numeric' && g.start_value != null && g.target_value != null && Number(g.target_value) !== Number(g.start_value)) {
-    const cur = g.current_value != null ? Number(g.current_value) : Number(g.start_value);
-    return clamp(100 * (cur - Number(g.start_value)) / (Number(g.target_value) - Number(g.start_value)));
-  }
-  const mine = steps.filter((s) => s.goal_id === g.id);
-  return mine.length ? clamp(100 * mine.filter((s) => s.done_on).length / mine.length) : 0;
-}
-
-// Where a steady pace would have you today; null with no target date.
-export function goalExpected(g, today = todayStr()){
-  if (!g.target_date) return null;
-  const span = daysBetween(g.start_date, g.target_date);
-  return span <= 0 ? 100 : clamp(100 * daysBetween(g.start_date, today) / span);
-}
+import { daysBetween, goalPct, goalExpected, goalExpectedExact } from './goalmath.js';
+export { daysBetween, goalPct, goalExpected, goalExpectedExact };
 
 // 'done' | 'stalled' (no progress for 14 days) | 'behind' (8+ points under pace) | 'on'
 export function goalState(g, pct, exp, today = todayStr()){

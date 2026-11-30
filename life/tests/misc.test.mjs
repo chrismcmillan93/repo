@@ -55,3 +55,16 @@ test('the fresh-start floor', () => {
   assert.equal(FIRST_WEEK, '2026-11-30'); // the start is a Monday, so the first week starts that day
   assert.equal(floorWeek('2026-10-05'), FIRST_WEEK);
 });
+
+import { goalPct, goalExpectedExact } from '../js/goalmath.js';
+test('a steps goal never reads 100% from ticking every step, until it is marked achieved', () => {
+  const g = { id: 'g', measure: 'steps', status: 'active' };
+  assert.equal(goalPct(g, [{ goal_id: 'g', done_on: '2026-12-01' }]), 99);
+  assert.equal(goalPct({ ...g, status: 'achieved' }, [{ goal_id: 'g', done_on: '2026-12-01' }]), 100);
+  assert.equal(goalPct(g, [{ goal_id: 'g', done_on: '2026-12-01' }, { goal_id: 'g', done_on: null }]), 50);
+});
+test('the pace marker moves a little every day, not in whole percents', () => {
+  const g = { start_date: '2026-11-30', target_date: '2027-11-30' };
+  const a = goalExpectedExact(g, '2026-12-01'), b = goalExpectedExact(g, '2026-12-02');
+  assert.ok(a > 0 && b > a && b - a < 1);
+});
