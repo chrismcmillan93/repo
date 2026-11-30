@@ -9,6 +9,7 @@ import { db } from '../fit/db.js';
 import { cleanRace, cleanResult, raceState, resultText, MAX_NAME, MAX_DISTANCE, MAX_NOTE, MAX_TIME, MAX_RESULT_NOTE } from '../races.js';
 import { rollDue } from '../money.js';
 import { privateBlocked } from '../lock.js';
+import { loadUfc, upcoming as ufcUpcoming, weeksAhead, cardGroups, mainEvent, ukDay, ukDate, ukTime } from '../ufc.js';
 
 const KIND = { trip: 'Trip', event: 'Event', renewal: 'Renewal', birthday: 'Birthday', race: 'Race' };
 
@@ -49,9 +50,9 @@ export function countdownRow(e, tools = ''){
 }
 
 export async function render(root, params){
-  const tab = params[0] === 'results' ? 'results' : 'upcoming';
+  const tab = params[0] === 'results' ? 'results' : params[0] === 'ufc' ? 'ufc' : 'upcoming';
   const today = todayStr();
-  let rows = [], race = { races: [], bookedBy: {}, resultBy: {} }, editing = null;
+  let rows = [], race = { races: [], bookedBy: {}, resultBy: {} }, editing = null, ufc = null; // ufc: null while loading, { events, at } or { error }
 
   // The result form: a plain text box (any keyboard), and an optional note. `r` is an existing result to edit, or null.
   const resultForm = (rc, r) => `<form class="add wrapf" data-act="resultsave" data-id="${rc.id}">
@@ -59,7 +60,7 @@ export async function render(root, params){
       <label class="lab" style="flex:2 1 220px">Notes (optional)<input class="field" type="text" name="notes" maxlength="${MAX_RESULT_NOTE}" placeholder="Position, conditions, how it felt" value="${esc((r && r.notes) || '')}"></label>
       <button class="btn pri">Save result</button>${r ? '<button type="button" class="btn" data-act="resultcancel">Cancel</button>' : ''}</form>`;
 
-  const tabs = () => `<div class="seg sm"><a class="${tab === 'upcoming' ? 'on' : ''}" href="#/events">Upcoming</a><a class="${tab === 'results' ? 'on' : ''}" href="#/events/results">Race results (${Object.keys(race.resultBy).length})</a></div>`;
+  const tabs = () => `<div class="seg sm"><a class="${tab === 'upcoming' ? 'on' : ''}" href="#/events">Upcoming</a><a class="${tab === 'results' ? 'on' : ''}" href="#/events/results">Race results (${Object.keys(race.resultBy).length})</a><a class="${tab === 'ufc' ? 'on' : ''}" href="#/events/ufc">UFC</a></div>`;
 
   const upcoming = () => {
     const raceTools = (e) => `<button class="btn sm ${e.booked ? '' : 'ghost'}" data-act="booked" data-id="${e.id}" data-v="${e.booked ? '0' : '1'}" aria-pressed="${e.booked}" title="${e.booked ? 'Tap to mark as only planned' : 'Tap to mark as booked'}">${e.booked ? 'Booked ✓' : 'Mark booked'}</button>${e.mine ? `<button class="btn sm ghost" data-act="delrace" data-id="${e.id}" aria-label="Delete this race">×</button>` : ''}`;
@@ -97,10 +98,33 @@ export async function render(root, params){
       <p class="hint">Times are kept exactly as you type them. Removing a result sends the race back to "Races to log".</p></section>`;
   };
 
-  const draw = () => { root.innerHTML = `<section class="panel">${tabs()}</section>${tab === 'results' ? results() : upcoming()}`; };
+  // UFC: the next 8 weeks (Monday to Sunday), each event with its full card. Times are UK time.
+  const bout = (b, main) => `<div class="row"><span class="rt"><span class="rtitle">${main ? '<b>' : ''}${esc(b.a)} <span class="hint">vs</span> ${esc(b.b)}${main ? '</b>' : ''}</span><span class="rmeta"><span>${esc(b.weight)}</span>${b.aRec || b.bRec ? `<span>${esc(b.aRec || '?')} v ${esc(b.bRec || '?')}</span>` : ''}</span></span></div>`;
+  const ufcEvent = (e) => { const main = mainEvent(e), groups = cardGroups(e);
+    return `<div class="stack"><div class="row"><span class="rt"><span class="rtitle">${esc(e.name)}</span><span class="rmeta"><span>${ukDay(e.date)}</span><span>${groups.slice().reverse().map((g) => `${g.label === 'Fight card' ? 'Starts' : g.label} ${ukTime(g.time)}${ukDate(g.time) !== ukDate(e.date) ? ` (${ukDay(g.time)})` : ''}`).join(' · ')}</span>${e.place ? `<span>${esc(e.place)}</span>` : ''}</span></span></div>
+      ${main ? `<p class="hint">Main event: <b>${esc(main.a)} v ${esc(main.b)}</b> (${esc(main.weight)})</p>` : ''}
+      <details class="drop" data-k="ufc-${esc(e.id)}"><summary>Full card (${e.bouts.length} bout${e.bouts.length === 1 ? '' : 's'})</summary>${groups.map((g) => `<p class="sub">${g.label} · ${ukTime(g.time)}${ukDate(g.time) !== ukDate(e.date) ? ` ${ukDay(g.time)}` : ''}</p>${g.bouts.map((b) => bout(b, g === groups[0] && b === g.bouts[0])).join('')}`).join('')}</details></div>`; };
+  const ufcView = () => {
+    if (!ufc) return `<section class="panel"><p class="hint">Loading the UFC schedule…</p></section>`;
+    if (ufc.error) return `<section class="panel"><h2>UFC</h2><p class="hint">Couldn't load the schedule (${esc(ufc.error)}). It needs a connection the first time.</p><div class="btns"><button class="btn" data-act="ufcreload">Try again</button></div></section>`;
+    const weeks = weeksAhead(ufcUpcoming(ufc.events, today), today, 8);
+    const dm = (d) => formatDateShort(d).replace(/^\w{3} /, '');
+    const wlabel = (w, i) => (i === 0 ? 'This week' : i === 1 ? 'Next week' : `Week of ${dm(w.start)}`);
+    return `<section class="panel"><h2>UFC schedule <small>Next 8 weeks, UK time</small></h2>${ufc.at ? '<p class="hint">Offline: showing the schedule saved earlier.</p>' : ''}
+      ${weeks.map((w, i) => `<p class="sub">${wlabel(w, i)}${i < 2 ? ` <span class="hint">${dm(w.start)} to ${dm(w.end)}</span>` : ''}</p>${w.events.length ? w.events.map(ufcEvent).join('') : '<p class="hint">No UFC event.</p>'}`).join('')}
+      <p class="hint">From ESPN's public schedule. Cards can change before fight night.</p></section>`;
+  };
+  const loadUfcData = async () => { try { ufc = await loadUfc(today, 8); } catch (err) { ufc = { error: err.message || 'no connection' }; } draw(); };
+
+  const draw = () => {
+    const open = new Set(Array.from(root.querySelectorAll('details[open]')).map((d) => d.dataset.k));
+    root.innerHTML = `<section class="panel">${tabs()}</section>${tab === 'results' ? results() : tab === 'ufc' ? ufcView() : upcoming()}`;
+    root.querySelectorAll('details').forEach((d) => { if (open.has(d.dataset.k)) d.open = true; });
+  };
   const refresh = async () => { race = await loadRaceData(); rows = await loadCountdowns(race); draw(); };
 
   wire(root, {
+    async ufcreload(){ ufc = null; draw(); await loadUfcData(); },
     async add(f){
       const v = formData(f);
       await store.events.add({ title: v.title.trim(), kind: v.kind, start_date: v.start_date, end_date: v.end_date || null, note: v.note.trim(), repeats_yearly: v.kind === 'birthday' });
@@ -130,4 +154,5 @@ export async function render(root, params){
     async resultdel(n){ await db.raceResults.remove(store.userId(), n.dataset.id); toast('Result removed. The race is back under Races to log.'); editing = null; await refresh(); }
   });
   await refresh();
+  if (tab === 'ufc') await loadUfcData();
 }

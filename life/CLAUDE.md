@@ -614,6 +614,16 @@ Runs are still ticked from Garmin (`session:run`). Tested live on 30 Nov (Full B
 - `sw.js` `VERSION` is `v33`, `BUILD` `2026-11-30c`.
 - **Giving up start dates can be in the past (2026-11-30, on request):** the Start date field has no minimum, so a run that began before 30 Nov counts from the real day (a personal streak, not part of the fresh-start plan). Slips still must fall between the start date and today. `sw.js` `VERSION` is `v34`, `BUILD` `2026-11-30d`.
 
+## UFC schedule (2026-11-30)
+
+Events -> **UFC** tab (`#/events/ufc`): the next 8 Monday-to-Sunday weeks (this week, next week, then "Week of ..."; empty weeks say "No UFC event"), each event with date, UK start times per group
+(Early prelims / Prelims / Main card, with the day when the main card falls after midnight UK time), venue, the main event, and a collapsed **Full card** (every bout, main card first, weight class and records).
+`js/ufc.js` is pure (parse, group, week split, UK time; `tests/ufc.test.mjs`) plus `loadUfc()`. **Data is ESPN's public keyless scoreboard feed**
+(`site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=YYYYMMDD-YYYYMMDD`, allows browser requests, no key, nothing about you is sent), fetched on opening the tab and kept in
+`localStorage` `life-ufc` so the last answer shows offline (with a note). The service worker ignores it (cross-origin). It is an unofficial feed: if ESPN changes its shape or blocks it, the tab shows
+"Couldn't load the schedule" with Try again, and the rest of Events is unaffected. A bout's start time is the card segment's time; ESPN often only lists the main card once a card is announced.
+`sw.js` `VERSION` is `v35`, `BUILD` `2026-11-30e`.
+
 ## Not built yet
 
 (The day swap is on both Today and Health → Day: `fit/day.js` shows it in compact and full mode.)
