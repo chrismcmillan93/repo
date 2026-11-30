@@ -33,3 +33,12 @@ test('buildPrepMeals: days outside the plan are skipped', () => {
   const partial = week.map((d, i) => (i < 3 ? { date: d.date, day: null } : d));
   assert.deepEqual(buildPrepMeals(partial).map((b) => b.label), ['Thursday to Sunday']);
 });
+
+import { prepDue } from '../js/fit/weekLists.js';
+test('prepDue: Sunday and Monday for Mon-Wed, Wednesday and Thursday for Thu-Sun, nothing else', () => {
+  assert.deepEqual(prepDue(7), { week: 'next', batch: 0 });
+  assert.deepEqual(prepDue(1), { week: 'this', batch: 0 });
+  assert.deepEqual(prepDue(3), { week: 'this', batch: 1 });
+  assert.deepEqual(prepDue(4), { week: 'this', batch: 1 });
+  for (const d of [2, 5, 6]) assert.equal(prepDue(d), null);
+});

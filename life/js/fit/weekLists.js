@@ -113,6 +113,16 @@ export function buildPrepTasks(days){
   return out;
 }
 
+// Which session to nudge about on a given day, or null. Sunday: Monday to Wednesday for the coming week (Sunday evening
+// is the usual time); Monday: that same session if it is still not done ("or Monday morning"); Wednesday and Thursday:
+// Thursday to Sunday for this week. `batch` is the index into the two sessions, `week` is 'this' or 'next'.
+export function prepDue(dow){
+  if (dow === 7) return { week: 'next', batch: 0 };
+  if (dow === 1) return { week: 'this', batch: 0 };
+  if (dow === 3 || dow === 4) return { week: 'this', batch: 1 };
+  return null;
+}
+
 // Meal prep by meal: for each cooking session, every meal in its days that uses a cooked food (mince, chicken, rice, sweet
 // potato), with that meal's foods and quantities as the plan has them, e.g. "Monday lunch: 120 g 5% beef mince
 // (cooked), 340 g White rice (cooked), 150 g Cooked veg". Meals with nothing to cook (shakes, fruit, eggs and oats at
