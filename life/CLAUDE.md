@@ -612,6 +612,7 @@ Runs are still ticked from Garmin (`session:run`). Tested live on 30 Nov (Full B
 - **Blank page after a deploy (fixed 2026-11-30):** the worker's network-first fetch used the browser's HTTP cache (GitHub Pages sends `max-age=600`), so right after a release a new module could load next to a stale cached one that lacked an export, the module graph failed and the app stayed blank. Same-origin requests in `networkFirst` now use `cache: 'no-cache'` (revalidate). Until a device has the new worker, a hard refresh (Ctrl+Shift+R) or waiting ten minutes clears it.
 - **Blank page when signed out (fixed 2026-11-30):** `main.js` skipped the first session answer when it was "signed out" (`lastUser` started as `null`, the same as a signed-out answer), so neither the sign-in screen nor the app was ever shown; a session that had expired looked like a dead blank page. `lastUser` now starts `undefined`.
 - `sw.js` `VERSION` is `v33`, `BUILD` `2026-11-30c`.
+- **Giving up start dates can be in the past (2026-11-30, on request):** the Start date field has no minimum, so a run that began before 30 Nov counts from the real day (a personal streak, not part of the fresh-start plan). Slips still must fall between the start date and today. `sw.js` `VERSION` is `v34`, `BUILD` `2026-11-30d`.
 
 ## Not built yet
 
