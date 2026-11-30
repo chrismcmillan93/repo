@@ -12,7 +12,13 @@
 //
 // First run: full history via /v1/workouts. Later runs: incremental via
 // /v1/workouts/events since the stored high-water mark (handles edits and
-// deletes). Exercise templates refresh weekly.
+// deletes). Exercise templates refresh weekly. Body weight (Hevy body
+// measurements) is copied into fitness.daily_logs for any day with no weigh-in
+// already typed or filled by Garmin, so you never have to re-enter it.
+//
+// Also runs on a schedule: pg_cron posts every half hour with the x-cron-key
+// header (the same key garmin-sync uses, fitness.garmin_config.cron_key), and
+// the sync then runs for the one user that has synced before.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -96,15 +102,25 @@ Deno.serve(async (req) => {
     auth: { persistSession: false },
   });
 
-  // Who's calling?
-  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  const { data: userData, error: userErr } = await admin.auth.getUser(token);
-  if (userErr || !userData?.user) return json({ error: "not_signed_in" }, 401);
-  const user = userData.user;
-  if ((user.email ?? "").toLowerCase() !== ownerEmail) return json({ error: "not_allowed" }, 403);
+  // Who's calling? Either the scheduler (cron key) or the signed-in owner.
+  let user: { id: string };
+  const cronKey = req.headers.get("x-cron-key");
+  if (cronKey) {
+    const { data: cfg } = await admin.from("garmin_config").select("cron_key").eq("id", 1).maybeSingle();
+    if (!cfg || cronKey !== cfg.cron_key) return json({ error: "forbidden" }, 403);
+    const { data: st } = await admin.from("hevy_sync_state").select("user_id").limit(1).maybeSingle();
+    if (!st) return json({ ok: true, note: "no user has synced yet" });
+    user = { id: st.user_id };
+  } else {
+    const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const { data: userData, error: userErr } = await admin.auth.getUser(token);
+    if (userErr || !userData?.user) return json({ error: "not_signed_in" }, 401);
+    if ((userData.user.email ?? "").toLowerCase() !== ownerEmail) return json({ error: "not_allowed" }, 403);
+    user = userData.user;
+  }
 
   const runStartedAt = new Date().toISOString();
-  let upserted = 0, deleted = 0, templates = 0;
+  let upserted = 0, deleted = 0, templates = 0, weights = 0;
 
   const saveWorkout = async (w: any) => {
     const { workout, sets } = rowsFor(user.id, w);
@@ -179,15 +195,40 @@ Deno.serve(async (req) => {
       }
     }
 
+    // 3. Body weight: copy into daily_logs where no weigh-in exists for that day.
+    // Hevy lists them newest first, 10 a page; a few pages cover years, so read them all (capped at 30 pages).
+    const found: { date: string; weight_kg: number }[] = [];
+    for (let page = 1; page <= 30; page++) {
+      const body = await hevyGet(`/body_measurements?page=${page}&pageSize=10`, apiKey);
+      const list = body?.body_measurements ?? [];
+      if (!list.length) break;
+      // deno-lint-ignore no-explicit-any
+      list.forEach((m: any) => { if (m.weight_kg != null && m.date) found.push({ date: String(m.date).slice(0, 10), weight_kg: Number(m.weight_kg) }); });
+      if (page >= (body.page_count ?? page)) break;
+    }
+    if (found.length) {
+      const dates = found.map((f) => f.date);
+      const { data: have } = await admin.from("daily_logs").select("log_date, weight_kg")
+        .eq("user_id", user.id).in("log_date", dates);
+      const typed = new Set((have ?? []).filter((l) => l.weight_kg != null).map((l) => l.log_date));
+      for (const f of found) {
+        if (typed.has(f.date) || !(f.weight_kg > 20 && f.weight_kg < 400)) continue;
+        const { error } = await admin.from("daily_logs").upsert({ user_id: user.id, log_date: f.date, weight_kg: f.weight_kg }, { onConflict: "user_id,log_date" });
+        if (error) throw error;
+        typed.add(f.date);
+        weights++;
+      }
+    }
+
     await admin.from("hevy_sync_state").upsert({
       user_id: user.id,
       last_event_at: runStartedAt,
       last_run_at: new Date().toISOString(),
       last_status: "ok",
-      last_message: `${upserted} workouts updated, ${deleted} removed${templates ? `, ${templates} exercises refreshed` : ""}`,
+      last_message: `${upserted} workouts updated, ${deleted} removed${templates ? `, ${templates} exercises refreshed` : ""}${weights ? `, ${weights} weigh-ins filled in` : ""}`,
     }, { onConflict: "user_id" });
 
-    return json({ ok: true, upserted, deleted, templates });
+    return json({ ok: true, upserted, deleted, templates, weights });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     await admin.from("hevy_sync_state").upsert({

@@ -584,6 +584,14 @@ it holds only regular payments, savings goals and bill pots. Tabs: Overview, Pot
   (`verify_jwt` off); deployed as v13.
 - `sw.js` `VERSION` is `v30`, `BUILD` `2026-11-27t`.
 
+## Hevy weight and scheduled Hevy sync (2026-11-30)
+
+`hevy-sync` (deployed v4, `verify_jwt` off, own auth) now also reads Hevy **body measurements** and copies each weight into
+`fitness.daily_logs.weight_kg` for any day that has none typed or Garmin-filled (a typed or earlier value always wins; a later change
+in Hevy does not overwrite it). It also runs by itself: `pg_cron` job `hevy-sync-tick` (`20,50 * * * *`, migration
+`..._fitness_hevy_sync_cron`) posts with the same `x-cron-key` as `garmin-sync` (`fitness.garmin_config.cron_key`), for the user in
+`hevy_sync_state`. So workouts, lifts and weigh-ins arrive without opening the app. 401 with no session, 403 with a wrong key.
+
 ## Not built yet
 
 (The day swap is on both Today and Health → Day: `fit/day.js` shows it in compact and full mode.)
