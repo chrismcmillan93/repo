@@ -142,7 +142,7 @@ async function boot(){
   window.addEventListener('offline', net);
   net();
   window.addEventListener('hashchange', route);
-  let lastUser = null;
+  let lastUser; // undefined until the first answer, so a signed-out first load still shows the sign-in screen
   const onSession = (session) => {
     const id = session ? session.user.id : null;
     if (id === lastUser && signedIn === !!session) return; // token refreshes shouldn't re-render
