@@ -67,3 +67,11 @@ test('nowOn: only reading and listening, books before audiobooks', () => {
   const list = [{ id: 1, status: 'to_read', format: 'book' }, { id: 2, status: 'read', format: 'book' }, { id: 3, status: 'reading', format: 'audio', created_at: 'a' }, { id: 4, status: 'reading', format: 'book', created_at: 'b' }];
   assert.deepEqual(nowOn(list).map((b) => b.id), [4, 3]);
 });
+
+import { finishedSince } from '../js/books.js';
+test('finishedSince: counts finished books (read or listened) from the start date on', () => {
+  const list = [{ status: 'read', finished_on: '2026-12-02' }, { status: 'read', finished_on: '2026-11-10' }, { status: 'reading', finished_on: null }, { status: 'read', finished_on: null }, { status: 'read', finished_on: '2027-01-05', format: 'audio' }];
+  assert.equal(finishedSince(list, '2026-11-30'), 2);
+  assert.equal(finishedSince(list, null), 3);
+  assert.equal(finishedSince([], '2026-11-30'), 0);
+});

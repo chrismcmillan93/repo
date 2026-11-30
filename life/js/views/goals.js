@@ -40,7 +40,7 @@ export async function render(root, params){
         <label class="lab">Start value<input class="field" type="number" step="any" name="start_value" value="${v.start_value ?? ''}"></label>
         <label class="lab">Target value<input class="field" type="number" step="any" name="target_value" value="${v.target_value ?? ''}"></label>
         <label class="lab">Unit<input class="field" name="unit" value="${esc(v.unit || '')}" placeholder="kg, £, books"></label></div>
-      <label class="lab">Fed automatically from Health<select class="field" name="auto_source">${options([['fitness_weight', 'My weigh-ins set the current value'], ['fitness_training', 'Training sessions count as progress']], v.auto_source, 'No')}</select></label>
+      <label class="lab">Fed automatically from Health<select class="field" name="auto_source">${options([['fitness_weight', 'My weigh-ins set the current value'], ['fitness_training', 'Training sessions count as progress'], ['books_finished', 'Books I finish (read or listened) count up']], v.auto_source, 'No')}</select></label>
       <div class="btns"><button class="btn pri">Save</button><button type="button" class="btn" data-act="cancel">Cancel</button></div></form></section>`;
   }
 
@@ -63,7 +63,7 @@ export async function render(root, params){
       <div class="ladder">
         <div class="rung"><div class="lv">Long term</div><div class="body"><span>${pct}% done${exp != null ? `, ${exp}% expected by today` : ''} ${pill(STATE[st][0], STATE[st][1])}${g.status === 'paused' ? pill('Paused') : ''}</span>${bar(pct, goalExpectedExact(g), STATE[st][1])}
           ${steps.length && steps.every((s) => s.done_on) && g.status !== 'achieved' ? '<p class="hint">Every step is ticked. The goal stays open because repeating actions or new steps may follow. Use Mark achieved below when it is really finished.</p>' : ''}
-          ${g.measure === 'numeric' ? `<form class="add" data-act="value"><label class="lab" style="flex:1">Now (${esc(g.unit)}), from ${g.start_value ?? '?'} to ${g.target_value ?? '?'}<input class="field" type="number" step="any" name="v" value="${g.current_value ?? g.start_value ?? ''}" ${g.auto_source === 'fitness_weight' ? 'disabled' : ''}></label>${g.auto_source === 'fitness_weight' ? '<span class="hint">Set by your weigh-ins</span>' : '<button class="btn">Update</button>'}</form>` : ''}</div></div>
+          ${g.measure === 'numeric' ? `<form class="add" data-act="value"><label class="lab" style="flex:1">Now (${esc(g.unit)}), from ${g.start_value ?? '?'} to ${g.target_value ?? '?'}<input class="field" type="number" step="any" name="v" value="${g.current_value ?? g.start_value ?? ''}" ${g.auto_source === 'fitness_weight' || g.auto_source === 'books_finished' ? 'disabled' : ''}></label>${g.auto_source === 'fitness_weight' ? '<span class="hint">Set by your weigh-ins</span>' : g.auto_source === 'books_finished' ? '<span class="hint">Counts the books you finish</span>' : '<button class="btn">Update</button>'}</form>` : ''}</div></div>
         ${LEVELS.map(rung).join('')}
         <div class="rung"><div class="lv">Add a step</div><div class="body"><form class="add wrapf" data-act="addstep"><input class="field" name="title" required placeholder="What has to be true?" aria-label="Step">
           <select class="field" name="level" aria-label="Level">${options(LEVELS, 'month')}</select><input class="field" type="date" name="due_date" aria-label="Due date"><button class="btn">Add</button></form></div></div>

@@ -17,7 +17,7 @@
 //      sync), removing activities deleted in Garmin.
 //   2. Ticks the day's run session when a run was recorded (never before
 //      garmin_sync_state.autotick_from, and only once per day, so an untick sticks).
-//   3. Copies a Garmin weigh-in into fitness.daily_logs for days with none typed.
+//   3. (Garmin weigh-ins are no longer copied into daily_logs: Hevy or typed only.)
 //   4. Walks backwards through history 28 days at a time until the time budget is
 //      spent, saving its place after every chunk, until nothing older is left.
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -283,25 +283,10 @@ async function syncRange(uid: string, apiKey: string, from: string, to: string, 
   return c;
 }
 
-// A day's first Garmin reading becomes its weigh-in, only where none was typed.
-async function fillWeighIns(uid: string, from: string, to: string): Promise<number> {
-  const [{ data: readings, error: e1 }, { data: logs, error: e2 }] = await Promise.all([
-    admin.from("garmin_weights").select("measured_at, day, weight_kg").eq("user_id", uid).gte("day", from).lte("day", to).order("measured_at"),
-    admin.from("daily_logs").select("log_date, weight_kg").eq("user_id", uid).gte("log_date", from).lte("log_date", to),
-  ]);
-  if (e1 || e2) throw new Error((e1 || e2)!.message);
-  const typed = new Set((logs ?? []).filter((l) => l.weight_kg != null).map((l) => l.log_date));
-  const first = new Map<string, Any>();
-  (readings ?? []).forEach((r) => { if (!first.has(r.day)) first.set(r.day, r); });
-  let n = 0;
-  for (const [day, r] of first) {
-    if (typed.has(day)) continue;
-    const { error } = await admin.from("daily_logs").upsert({ user_id: uid, log_date: day, weight_kg: r.weight_kg }, { onConflict: "user_id,log_date" });
-    if (error) throw new Error(`daily_logs: ${error.message}`);
-    await admin.from("garmin_weights").update({ filled_log: true }).eq("user_id", uid).eq("measured_at", r.measured_at);
-    n++;
-  }
-  return n;
+// Switched off 2026-11-30: weigh-ins come from Hevy or are typed in the app, never from the Garmin scale. Readings are still
+// stored in garmin_weights (unused); older days copied before this keep weight_source = 'garmin' until Hevy has a value for them.
+async function fillWeighIns(_uid: string, _from: string, _to: string): Promise<number> {
+  return 0;
 }
 
 // Which Garmin activity types count for the session due that day. Mirrors
