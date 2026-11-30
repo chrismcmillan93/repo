@@ -8,7 +8,7 @@
 //     Cached data is wiped on sign-out (main.js posts 'clear-data').
 //  3. Show push notifications from the life-push Edge Function.
 // Bump VERSION to clear old caches after adding or removing shell files.
-const VERSION = 'v31';
+const VERSION = 'v32';
 const SHELL = `life-shell-${VERSION}`;
 const DATA = 'life-data';
 const FILES = [
@@ -46,7 +46,9 @@ self.addEventListener('message', (e) => {
 async function networkFirst(req, cacheName, key = req){
   const cache = await caches.open(cacheName);
   try {
-    const res = await fetch(req);
+    // Our own files revalidate with the server instead of trusting the browser's 10-minute HTTP cache, or a deploy can be
+    // served as a mix of new and old modules (a new file importing something an old cached one lacks) and the app stays blank.
+    const res = await fetch(req, new URL(req.url).origin === location.origin ? { cache: 'no-cache' } : undefined);
     if (res.ok) await cache.put(key, res.clone());
     return res;
   } catch (err) {
