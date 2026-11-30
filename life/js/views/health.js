@@ -1,5 +1,6 @@
 // Health: one day (session picker, lift exercises, meals and foods), one week,
 // the full Edale 50km plan with jump-to-week, and lift progress from Hevy.
+import { renderDiet } from './diet.js';
 import { floorDate, floorWeek, LIFE_START } from '../start.js';
 import { esc, pill, wire, empty, options, bar, copyText } from '../ui.js';
 import { todayStr, addDays, startOfWeek, formatDateFull, formatDateShort, formatDayLabel, round1, toast } from '../fit/utils.js';
@@ -17,7 +18,7 @@ import { renderNiggles } from './niggles.js';
 import { habitSleepHtml, moodSleepHtml, readinessHistoryHtml } from '../insights.js';
 import { garmin, loadTrends, trendsHtml, syncSummary, syncError } from '../fit/garmin.js';
 
-const TABS = [['day', 'Day'], ['week', 'Week'], ['plan', 'Full plan'], ['progress', 'Progress'], ['niggles', 'Niggles'], ['checkin', 'Check-in'], ['lifts', 'Lifts']];
+const TABS = [['day', 'Day'], ['week', 'Week'], ['plan', 'Full plan'], ['diet', 'Diet'], ['progress', 'Progress'], ['niggles', 'Niggles'], ['checkin', 'Check-in'], ['lifts', 'Lifts']];
 const shortDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
 function spark(values, w = 96, h = 28){
@@ -247,6 +248,7 @@ export async function render(root, params){
   }
 
   // ---- Niggles ----
+  if (tab === 'diet') { await renderDiet(body); return; }
   if (tab === 'niggles') { await renderNiggles(body); return; }
 
   // ---- Lifts (Hevy) ----

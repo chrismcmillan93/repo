@@ -10,10 +10,13 @@ import { weekVerdict } from '../verdict.js';
 import { endInBreak } from '../away.js';
 import { syncFit } from '../fit/feed.js';
 import { commitRow, commitFormHtml, commitActs } from './shared.js';
+import { mountMealPrep } from './mealprep.js';
 
 export async function render(root){
   const today = todayStr(), thisWeek = startOfWeek(today);
   let week = thisWeek, d = null;
+  root.innerHTML = '<div id="weekmain"></div><div id="mealprep" class="stack" hidden></div>';
+  const main = root.querySelector('#weekmain');
 
   async function load(){
     const goals = await store.goals.list((q) => q.eq('status', 'active').order('created_at'));
@@ -65,7 +68,7 @@ export async function render(root){
       return `<div class="row"><span class="rt"><span class="rtitle">${esc(r.title)}</span><span class="rmeta">${g ? pill(g.title, 'goal') : ''}<span>Every ${r.cadence === 'daily' ? 'day' : r.cadence === 'weekly' ? 'week' : 'month'}</span></span></span>
         <span class="step"><input class="field" style="width:4.2em" type="number" min="1" max="99" data-act="rulecount" data-id="${r.id}" value="${r.per_period}" aria-label="How many ${CADENCE_UNIT[r.cadence]}"><span class="hint">${CADENCE_UNIT[r.cadence]}</span><button class="btn sm ghost" data-act="stoprepeat" data-id="${r.id}">Stop</button></span></div>`; };
 
-    root.innerHTML = `<div class="weeknav"><button class="btn sm" data-act="prev" ${week <= FIRST_WEEK ? 'disabled' : ''} aria-label="Previous week">‹</button><b>Week of ${formatDateShort(week)}${week === thisWeek ? ' (this week)' : ''}</b><button class="btn sm" data-act="next" ${week >= thisWeek ? 'disabled' : ''} aria-label="Next week">›</button></div>
+    main.innerHTML = `<div class="weeknav"><button class="btn sm" data-act="prev" ${week <= FIRST_WEEK ? 'disabled' : ''} aria-label="Previous week">‹</button><b>Week of ${formatDateShort(week)}${week === thisWeek ? ' (this week)' : ''}</b><button class="btn sm" data-act="next" ${week >= thisWeek ? 'disabled' : ''} aria-label="Next week">›</button></div>
       ${verdictHtml}
       <div class="cols"><div class="stack"><section class="panel"><h2>Commitments <small>Daily, weekly or monthly</small></h2>
         ${groups}${loose.length ? `<p class="sub">Not tied to a goal</p>${loose.map((c) => commitRow(c)).join('')}` : ''}${!d.commits.length && !d.goals.length ? empty('Add a goal first, then commit to what you will do for it.') : ''}
@@ -89,4 +92,5 @@ export async function render(root){
     async stoprepeat(n){ await stopRepeating(n.dataset.id); toast('Stopped repeating'); await refresh(); }
   });
   await refresh();
+  mountMealPrep(root.querySelector('#mealprep'), today).catch((err) => console.warn('Meal prep not loaded:', err.message));
 }
