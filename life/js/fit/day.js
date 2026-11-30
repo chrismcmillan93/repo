@@ -29,9 +29,10 @@ async function loadSwap(date){
 async function loadDay(date){
   const uid = userId();
   // Garmin is extra: if it isn't connected (or the tables can't be read) the day still loads.
-  const [bundle, nut, tpls, swap, acts, ticks, hevyWk, hevyTicks] = await Promise.all([db.getDayBundle(date), loadNutrition(), liftTemplates(), loadSwap(date).catch(() => null),
+  const [bundle, nut, tpls, swap, acts, ticks, hevyWk, hevyTicks, logRows] = await Promise.all([db.getDayBundle(date), loadNutrition(), liftTemplates(), loadSwap(date).catch(() => null),
     garmin.activities(date, date).catch(() => []), garmin.autoticks(date, date).catch(() => []),
-    db.hevy.listWorkouts(uid, new Date(Date.parse(`${date}T00:00:00Z`) - 864e5).toISOString()).catch(() => []), db.hevy.autoticks(uid, date, date).catch(() => [])]);
+    db.hevy.listWorkouts(uid, new Date(Date.parse(`${date}T00:00:00Z`) - 864e5).toISOString()).catch(() => []), db.hevy.autoticks(uid, date, date).catch(() => []),
+    db.dailyLogs.listRange(uid, date, date, { allHistory: true }).catch(() => [])]);
   let day = null, weightInfo = null;
   if (inNutritionPlan(nut, date)) {
     weightInfo = await effectiveWeight(uid, date);
@@ -41,7 +42,7 @@ async function loadDay(date){
     day.fromPick = !!key;
   }
   return {
-    bundle, nut, tpls, day, weightInfo,
+    bundle, nut, tpls, day, weightInfo, weightSource: (logRows[0] || {}).weight_source || null,
     garmin: { acts, ticked: ticks.length ? ticks[0].activity_id : null },
     hevy: { workouts: hevyWk.filter((w) => londonDay(w.start_time) === date), ticked: hevyTicks.length > 0 },
     checks: { ...(bundle.checks || {}) },
@@ -196,6 +197,7 @@ function html(c, opts){
     ${mealsHtml(c, opts.compact)}
     ${swapHtml(c, opts.date)}
     <form class="add" data-act="weigh"><label class="lab" style="flex:1">Morning weigh-in (kg)<input class="field" name="kg" type="number" step="0.1" min="50" max="200" inputmode="decimal" value="${w != null ? Number(w) : ''}" placeholder="${c.weightInfo && c.weightInfo.weight ? c.weightInfo.weight : ''}"></label><button class="btn">Save</button></form>
+    ${w != null ? `<p class="hint">${{ hevy: 'This weigh-in came from Hevy. Type one here to override it.', garmin: 'An older weigh-in copied from the Garmin scale. Garmin is no longer used for weight.', manual: 'You typed this weigh-in.' }[c.weightSource] || 'Weigh-ins come from Hevy, or type one here.'}</p>` : ''}
     ${reviewHtml(c)}`;
 }
 
@@ -260,7 +262,7 @@ export async function mountDay(host, date, opts = {}){
     async weigh(f){
       const kg = Number(new FormData(f).get('kg'));
       if (!kg) return;
-      await db.dailyLogs.upsert(userId(), date, { weight_kg: kg });
+      await db.dailyLogs.upsert(userId(), date, { weight_kg: kg, weight_source: 'manual' }); // a typed weight always wins over Hevy
       toast(`Saved ${kg} kg`);
       await reload();
     }

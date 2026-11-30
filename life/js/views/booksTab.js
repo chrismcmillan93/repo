@@ -14,7 +14,7 @@ export async function mountBooks(host){
 
   async function load(){
     books = await store.books.list((q) => q.order('created_at'));
-    goals = await store.goals.list((q) => q.eq('status', 'active').order('created_at')).catch(() => []);
+    goals = (await store.goals.list((q) => q.eq('status', 'active').order('created_at')).catch(() => [])).filter((g) => g.auto_source !== 'books_finished'); // the count goal follows finished books by itself
   }
 
   const goalOf = (b) => goals.find((g) => g.id === b.goal_id);

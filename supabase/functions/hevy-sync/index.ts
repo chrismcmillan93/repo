@@ -13,8 +13,8 @@
 // First run: full history via /v1/workouts. Later runs: incremental via
 // /v1/workouts/events since the stored high-water mark (handles edits and
 // deletes). Exercise templates refresh weekly. Body weight (Hevy body
-// measurements) is copied into fitness.daily_logs for any day with no weigh-in
-// already typed or filled by Garmin, so you never have to re-enter it.
+// measurements) is copied into fitness.daily_logs (weight_source = 'hevy') unless you typed a weight
+// for that day in the app (weight_source = 'manual', which always wins), so you never re-enter it.
 //
 // A Hevy workout whose title matches the day's planned (or picked) lift session ticks `session:lift`
 // once (fitness.hevy_autoticks remembers the day, so unticking by hand sticks). Only from 30 Nov 2026,
@@ -281,14 +281,22 @@ Deno.serve(async (req) => {
     }
     if (found.length) {
       const dates = found.map((f) => f.date);
-      const { data: have } = await admin.from("daily_logs").select("log_date, weight_kg")
+      const { data: have } = await admin.from("daily_logs").select("log_date, weight_kg, weight_source")
         .eq("user_id", user.id).in("log_date", dates);
-      const typed = new Set((have ?? []).filter((l) => l.weight_kg != null).map((l) => l.log_date));
+      const cur = new Map((have ?? []).map((l) => [l.log_date, l]));
       for (const f of found) {
-        if (typed.has(f.date) || !(f.weight_kg > 20 && f.weight_kg < 400)) continue;
-        const { error } = await admin.from("daily_logs").upsert({ user_id: user.id, log_date: f.date, weight_kg: f.weight_kg }, { onConflict: "user_id,log_date" });
+        if (!(f.weight_kg > 20 && f.weight_kg < 400)) continue;
+        const row = cur.get(f.date);
+        const has = !!row && row.weight_kg != null;
+        const w = Math.round(f.weight_kg * 100) / 100; // the column keeps two decimals (Hevy can send 100.697)
+        const same = has && Number(row.weight_kg) === w;
+        // A weight typed in the app always wins (and so does one typed before the source was recorded, unless it is Hevy's own value).
+        // Hevy and the old Garmin-filled values follow Hevy, so a correction made in Hevy comes through.
+        if (has && (row.weight_source === "manual" || (row.weight_source == null && !same))) continue;
+        if (same && row.weight_source === "hevy") continue;
+        const { error } = await admin.from("daily_logs").upsert({ user_id: user.id, log_date: f.date, weight_kg: w, weight_source: "hevy" }, { onConflict: "user_id,log_date" });
         if (error) throw error;
-        typed.add(f.date);
+        cur.set(f.date, { log_date: f.date, weight_kg: w, weight_source: "hevy" });
         weights++;
       }
     }

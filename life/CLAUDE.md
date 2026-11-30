@@ -633,6 +633,12 @@ Reviewed the old Fitness app first (see `git show cab0202^:fitness/js/views/week
 - The shopping list is unchanged (Lists -> Shopping).
 - `sw.js` `VERSION` is `v39`, `BUILD` `2026-11-30i`.
 
+## Weigh-in source and the books goal (2026-11-30)
+
+- **Weigh-ins come from Hevy or are typed, never Garmin** (this supersedes the older "Weigh-ins" notes in the Garmin and Hevy sections). `fitness.daily_logs.weight_source` = `manual` | `hevy` | `garmin` (migration `..._fitness_daily_logs_weight_source`). Typing a weight on Today / Health -> Day saves `manual`, which **always wins**. `hevy-sync` (v7) copies Hevy body weights as `hevy`, **and refreshes them when Hevy changes** (rounded to the column's 2 decimals), but never touches a `manual` one; a row with no source (typed before the column) counts as manual unless it equals Hevy's value. `garmin-sync` (v4) **no longer copies the scale into `daily_logs`** (`fillWeighIns` returns 0); readings still land in `garmin_weights`, unused. The 40 older Garmin-filled days stay `garmin` unless Hevy has that day (Hevy then replaces them). The day screen says where the weigh-in came from.
+- **Reading goals are one goal, not one per book.** "Read The War of Art" and "Read Born to Run" were deleted; there is now **"Read or listen to 12 books"** (numeric 0 to 12, 30 Nov 2026 to 30 Nov 2027, `auto_source = 'books_finished'`, check constraint widened). `syncBookGoals()` in `fit/feed.js` (run by every `syncFit`, so Today, Week and Goals) sets its current value to the books finished (read **or** listened) since the goal's start (`finishedSince()` in `books.js`, tested). Its value field is read-only ("Counts the books you finish"). The daily "Read 1 chapter" commitment moved onto it. The Books tab's "For a goal" list leaves this goal out (it follows finished books by itself); linking a book to another goal still ticks that goal on finish. The 95 kg goal was deliberately left as it was (review after the first week back).
+- `sw.js` `VERSION` is `v40`, `BUILD` `2026-11-30j`.
+
 ## Not built yet
 
 (The day swap is on both Today and Health → Day: `fit/day.js` shows it in compact and full mode.)

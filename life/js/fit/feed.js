@@ -9,6 +9,7 @@
 // Each is stored as one life.commitments row per week (source = fit_*), refreshed
 // whenever Today or Week loads, so past weeks keep their final score.
 import { db } from './db.js';
+import { finishedSince } from '../books.js';
 import { loadNutrition, inNutritionPlan } from './nutrition.js';
 import { todayStr, addDays, startOfWeek } from './utils.js';
 import * as store from '../store.js';
@@ -16,7 +17,26 @@ import { endInBreak } from '../away.js';
 import { garminPrefs, garminCommitments } from './garmin.js';
 import { planWeeks } from './week.js';
 
+// A goal fed from the Books tab (auto_source 'books_finished', a numeric goal such as "Read or listen to 12 books") takes its
+// current value from the number of books finished since the goal started. Audiobooks count the same. Never throws.
+export async function syncBookGoals(goalRows = []){
+  const mine = goalRows.filter((g) => g.auto_source === 'books_finished' && g.status === 'active');
+  if (!mine.length) return;
+  try {
+    const books = await store.books.list((q) => q.eq('status', 'read'));
+    const today = todayStr();
+    await Promise.all(mine.map((g) => {
+      const n = finishedSince(books, g.start_date);
+      if (Number(g.current_value) === n) return null;
+      const moved = n > Number(g.current_value || 0);
+      g.current_value = n;
+      return store.goals.set(g.id, moved ? { current_value: n, last_progress_on: today } : { current_value: n });
+    }));
+  } catch (err) { console.warn('Books goal not updated:', err && err.message); }
+}
+
 export async function syncFit(weekStart, goalRows = []){
+  await syncBookGoals(goalRows);
   const today = todayStr();
   if (weekStart > today) return;
   if (endInBreak(addDays(weekStart, 6))) return; // a week that ended during a break is left empty, not scored

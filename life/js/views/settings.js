@@ -29,7 +29,7 @@ export async function render(root){
     const numf = (name, label, attrs) => `<label class="lab">${label}<input class="field gnum" type="number" name="${name}" value="${esc(g[name])}" ${attrs}></label>`;
     return `<section class="panel"><h2>Garmin</h2>${status}${history}
       <div class="btns"><button class="btn" data-act="garminsync">Sync now</button><a class="btn ghost" href="#/health/progress">Trends</a></div>
-      <p class="hint">Syncs every half hour. A run on a day with a run session ticks it for you, and a weigh-in logged in Garmin fills in any day you haven't typed one.</p>
+      <p class="hint">Syncs every half hour. A run on a day with a run session ticks it for you, (Weigh-ins come from Hevy, or type one on Today; Garmin's scale is not used.)</p>
       <form data-act="garminprefs" class="stack"><p class="sub">Weekly commitments from Garmin</p>
         ${row('sleep_on', 'Sleep', 'Counts the nights you slept at least this long', numf('sleep_hours', 'Hours', 'min="4" max="12" step="0.5"') + numf('sleep_nights', 'Nights a week', 'min="1" max="7" step="1"'))}
         ${row('steps_on', 'Steps', 'Counts the days you reached this many steps', numf('steps', 'Steps', 'min="1000" max="50000" step="500"') + numf('steps_days', 'Days a week', 'min="1" max="7" step="1"'))}

@@ -47,6 +47,11 @@ export function nowOn(books){
   return [...g.reading, ...g.listening];
 }
 
+// How many books you have finished (read or listened) on or after `since`: counts the Books goal "N books by <date>".
+export function finishedSince(books, since){
+  return (books || []).filter((b) => b.status === 'read' && b.finished_on && (!since || b.finished_on >= since)).length;
+}
+
 const byCreated = (a, b) => (a.created_at || '').localeCompare(b.created_at || '');
 
 // The three groups the list shows: now (reading and listening kept apart), up next, and finished (newest first).
