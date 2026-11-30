@@ -113,6 +113,35 @@ export function buildPrepTasks(days){
   return out;
 }
 
+// Meal prep by meal: for each cooking session, every meal in its days that uses a cooked food (mince, chicken, rice, sweet
+// potato), with that meal's foods and quantities as the plan has them, e.g. "Monday lunch: 120 g 5% beef mince
+// (cooked), 340 g White rice (cooked), 150 g Cooked veg". Meals with nothing to cook (shakes, fruit, eggs and oats at
+// breakfast) are left out. The chicken swap for the mince is not listed. Keys are `meal:<date>:<slot>`.
+const COOKED = /beef mince|chicken|white rice|sweet potato/i; // the batch-cooked staples; veg alone (breakfast) is cooked fresh
+const weekday = (iso) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+const mealWord = (name) => (/^dinner/i.test(name) ? 'dinner' : String(name || '').replace(/\s*\+.*$/, '').toLowerCase());
+export const foodText = (f) => {
+  const q = f.quantity == null ? '' : f.unit === 'g' ? `${f.quantity} g` : f.unit === 'whole' || !f.unit ? `${f.quantity}` : `${f.quantity} ${f.unit}`;
+  return `${q} ${f.name}`.trim();
+};
+
+export function buildPrepMeals(days){
+  const out = [];
+  for (const batch of BATCHES) {
+    const sub = batch.idx.map((i) => days[i]).filter((d) => d && d.day);
+    const meals = [];
+    for (const { date, day } of sub) {
+      for (const m of day.meals) {
+        const foods = (m.foods || []).filter((f) => !f.is_swap_option);
+        if (!foods.some((f) => COOKED.test(f.name))) continue;
+        meals.push({ key: `meal:${date}:${m.slot_order}`, date, title: `${weekday(date)} ${mealWord(m.name)}`, foods: foods.filter((f) => Number(f.kcal) > 0).map(foodText) });
+      }
+    }
+    if (meals.length) out.push({ label: batch.label, when: batch.when, meals });
+  }
+  return out;
+}
+
 function tickRowHtml(list, item, checked, topLine, name, notes){
   return `
     <li class="tick-row ${checked ? 'is-checked' : ''}" data-list="${list}" data-item-key="${escapeHtml(item.key)}">
