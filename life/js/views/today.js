@@ -21,6 +21,7 @@ import { picsStatus } from '../progressPics.js';
 import { loadMoneySummary, moneyNudges } from './money.js';
 import { LIFE_START } from '../start.js';
 import { nowOn, stageLabel } from '../books.js';
+import { prepNudge } from './mealprep.js';
 import { raceCountdown, countdownText } from '../training.js';
 
 export async function render(root){
@@ -65,7 +66,9 @@ export async function render(root){
     try { if (!privateBlocked()) money = await loadMoneySummary(); } catch (_) { money = null; }
     let books = [];
     try { books = nowOn(await store.books.list((q) => q.eq('status', 'reading').order('created_at'))); } catch (_) { books = []; }
-    d = { books, money, pics, mood, spike, niggles, quits, cfg, goals, tasks, habits, checks, closed: closed.length > 0, coming, reviewsDue, commits, steps, byId: Object.fromEntries(goals.map((g) => [g.id, g])) };
+    let prep = null;
+    try { prep = await prepNudge(today); } catch (_) { prep = null; }
+    d = { prep, books, money, pics, mood, spike, niggles, quits, cfg, goals, tasks, habits, checks, closed: closed.length > 0, coming, reviewsDue, commits, steps, byId: Object.fromEntries(goals.map((g) => [g.id, g])) };
   }
 
   const dueToday = () => d.tasks.filter((t) => t.due_date === today || t.top_date === today);
@@ -112,6 +115,7 @@ export async function render(root){
     // Aches that have lasted or got worse: first in line, because they cost the most.
     niggleNudges(d.niggles || [], today).reverse().forEach((t) => out.unshift(`<div class="nudge"><p>${esc(t)}</p><div class="btns"><a class="btn sm" href="#/health/niggles">Niggles</a></div></div>`));
     const ps = picsStatus(d.pics || [], today, LIFE_START);
+    if (d.prep) out.push(`<div class="nudge warn"><p>${esc(d.prep)}</p><div class="btns"><a class="btn sm" href="#/week">Open meal prep</a></div></div>`);
     if (d.money) moneyNudges(d.money, today).forEach((t) => out.push(`<div class="nudge warn"><p>${esc(t)}</p><div class="btns"><a class="btn sm" href="#/money">Money</a></div></div>`));
     if (ps.overdue) out.push(`<div class="nudge warn"><p>${esc(ps.nudge)}</p><div class="btns"><a class="btn sm" href="#/health/checkin">Check-in</a></div></div>`);
     return out.slice(0, 6).join('');

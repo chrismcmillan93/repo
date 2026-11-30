@@ -8,7 +8,24 @@ import { esc, wire, bar } from '../ui.js';
 import { addDays, startOfWeek, isoDow, formatDateShort } from '../fit/utils.js';
 import { db } from '../fit/db.js';
 import { loadWeek } from '../fit/week.js';
-import { buildPrepTasks, buildPrepMeals } from '../fit/weekLists.js';
+import { buildPrepTasks, buildPrepMeals, prepDue } from '../fit/weekLists.js';
+
+// Today's nudge: on a prep day, the session that is due and not fully ticked, as a sentence (or null). It reads the same
+// ticks as the Week panel. Never throws: no plan or no connection simply means no nudge.
+export async function prepNudge(today){
+  const due = prepDue(isoDow(today));
+  if (!due) return null;
+  try {
+    const ws = due.week === 'next' ? addDays(startOfWeek(today), 7) : startOfWeek(today);
+    const [wk, t] = await Promise.all([loadWeek(ws), db.weekListTicks.listForWeek(store.userId(), ws)]);
+    const b = buildPrepMeals(wk.days.map((d) => ({ date: d.date, day: d.day })))[due.batch];
+    if (!b) return null;
+    const ticked = new Set(t.filter((x) => x.list === 'prep' && x.is_checked).map((x) => x.item_key));
+    const left = b.meals.filter((m) => !ticked.has(m.key)).length;
+    if (!left) return null;
+    return `Meal prep day: ${b.label}${due.week === 'next' ? ' (next week)' : ''} has ${left} meal${left === 1 ? '' : 's'} still to prep. ${b.when} is the time. Tick them off on Week.`;
+  } catch (_) { return null; }
+}
 
 export async function mountMealPrep(host, today){
   const thisWeek = startOfWeek(today);
