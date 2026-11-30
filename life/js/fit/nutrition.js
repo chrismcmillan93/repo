@@ -21,6 +21,8 @@
 import { db } from './db.js';
 import { state } from './state.js';
 import { addDays, todayStr, isoDow, round1 } from './utils.js';
+import { planFor, keyFor, cutStatus } from '../nutplan.js';
+export { planFor, keyFor, cutStatus };
 
 const ADJUST_KEY = 'fit-adjust-weight';
 const DOW_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -39,14 +41,23 @@ export function setAdjustEnabled(on){
   try { localStorage.setItem(ADJUST_KEY, on ? 'on' : 'off'); } catch (_) { /* choice just won't persist */ }
 }
 
-// Loaded once per page: { plan, dayTypes: {key: row}, dayTypeList, phases } or null if none.
+// Loaded once per page: { plan, dayTypes: {key: row}, dayTypeList, phases, cut } or null if none. `cut` is the same shape for the cut phase
+// (plan_version 'v5', see nutplan.js) or null when there isn't one; the base plan (v4) is always what `plan` etc. mean.
 export async function loadNutrition(){
   if (state.nutrition !== undefined) return state.nutrition;
   try {
     const plan = await db.nutrition.getPlan('v4');
     if (!plan) { state.nutrition = null; return null; }
     const [dayTypeList, phases] = await Promise.all([db.nutrition.listDayTypes('v4'), db.nutrition.listPhases('v4')]);
-    state.nutrition = { plan, dayTypes: Object.fromEntries(dayTypeList.map((d) => [d.key, d])), dayTypeList, phases };
+    let cut = null;
+    try {
+      const cplan = await db.nutrition.getPlan('v5');
+      if (cplan) {
+        const [cl, cph] = await Promise.all([db.nutrition.listDayTypes('v5'), db.nutrition.listPhases('v5')]);
+        if (cl.length) cut = { plan: cplan, dayTypes: Object.fromEntries(cl.map((d) => [d.key, d])), dayTypeList: cl, phases: cph };
+      }
+    } catch (_) { cut = null; } // no cut phase: v4 applies on its own
+    state.nutrition = { plan, dayTypes: Object.fromEntries(dayTypeList.map((d) => [d.key, d])), dayTypeList, phases, cut };
   } catch (_) {
     state.nutrition = null;
   }
@@ -58,7 +69,7 @@ export function inNutritionPlan(nut, date){
 }
 
 export function dayTypeKey(nut, date){
-  return nut.plan.week_map[DOW_NAMES[isoDow(date) - 1]];
+  return keyFor(nut, date);
 }
 
 // "170 g cooked" -> { qty: 170, unit: 'g', note: 'cooked' }; "4" -> { qty: 4, unit: 'whole' }.
@@ -121,11 +132,15 @@ function sumMeal(items){
 
 // opts: { date, weight (kg or null), enabled, miles (long-run miles that day or null), isRaceDay, key (optional day-type override) }
 export function buildDay(nut, opts){
-  const { date, weight, enabled = true, miles = null, isRaceDay = false } = opts;
-  const key = opts.key || dayTypeKey(nut, date);
-  const dt = nut.dayTypes[key];
-  const plan = nut.plan;
-  const deficit = deficitFor(nut, date, isRaceDay);
+  const { date, weight, miles = null, isRaceDay = false } = opts;
+  // Which plan applies on this date (v4, or the cut's fixed v5 with its overrides) and which day type within it.
+  const ctx = planFor(nut, date, opts.plan);
+  const key = opts.key && ctx.dayTypes[opts.key] ? opts.key : (ctx.overrideKey || ctx.plan.week_map[DOW_NAMES[isoDow(date) - 1]]);
+  const dt = ctx.dayTypes[key];
+  const plan = ctx.plan;
+  // The cut's quantities are exact: never scaled to weight.
+  const enabled = (opts.enabled === undefined ? true : opts.enabled) && !ctx.fixed;
+  const deficit = ctx.fixed ? 0 : deficitFor(ctx, date, isRaceDay);
 
   // Parse the base meals into items with numeric quantities.
   const base = dt.meals.map((m) => ({
@@ -180,7 +195,7 @@ export function buildDay(nut, opts){
     carbs_g: round1(meals.reduce((s, m) => s + m.carbs_g, 0)),
     fat_g: round1(meals.reduce((s, m) => s + m.fat_g, 0))
   };
-  return { key, label: dt.label, appliesTo: dt.applies_to, meals, totals, baseKcal, k, factor, deficit, weight, usedWeight, miles, longRunDelta, enabled };
+  return { key, label: dt.label, appliesTo: dt.applies_to, meals, totals, baseKcal, k, factor, deficit, weight, usedWeight, miles, longRunDelta, enabled, fixed: ctx.fixed, version: ctx.version, overrideWhy: ctx.why, proteinFloor: Number(plan.protein_floor_g) };
 }
 
 // The meal day type a training pick maps to: weights or both -> lift day,
@@ -206,11 +221,13 @@ export function sessionFacts(bundle){
 
 // One-line explanation of what the day was scaled to.
 export function describeScaling(day, weightInfo){
-  if (!day.enabled) return 'Showing the plan exactly as written (weight adjustment is off).';
+  if (day.fixed) return 'Cut phase: the quantities are exactly as written, not scaled to your weight.';
+  const lead = day.overrideWhy ? `${day.overrideWhy}: the base v4 plan applies today. ` : '';
+  if (!day.enabled) return `${lead}Showing the plan exactly as written (weight adjustment is off).`;
   const w = day.weight == null ? `the plan's ${day.usedWeight} kg reference weight (no weigh-in logged yet)` : `${day.weight} kg (${weightInfo.source})`;
   const pct = Math.round((day.k - 1) * 1000) / 10;
   const bits = [`Scaled to ${w}: ${pct > 0 ? '+' : ''}${pct}% on the plan`];
   if (day.deficit === 0) bits.push('no deficit today');
   if (day.longRunDelta) bits.push(`${day.miles} mi long run ${day.longRunDelta > 0 ? '+' : ''}${day.longRunDelta} kcal`);
-  return `${bits.join(', ')}. Rice, sweet potato and oats move; protein stays put.`;
+  return `${lead}${bits.join(', ')}. Rice, sweet potato and oats move; protein stays put.`;
 }

@@ -22,6 +22,7 @@ import { loadMoneySummary, moneyNudges } from './money.js';
 import { LIFE_START } from '../start.js';
 import { nowOn, stageLabel } from '../books.js';
 import { prepNudge } from './mealprep.js';
+import { loadNutrition, effectiveWeight, cutStatus } from '../fit/nutrition.js';
 import { raceCountdown, countdownText } from '../training.js';
 
 export async function render(root){
@@ -68,7 +69,10 @@ export async function render(root){
     try { books = nowOn(await store.books.list((q) => q.eq('status', 'reading').order('created_at'))); } catch (_) { books = []; }
     let prep = null;
     try { prep = await prepNudge(today); } catch (_) { prep = null; }
-    d = { prep, books, money, pics, mood, spike, niggles, quits, cfg, goals, tasks, habits, checks, closed: closed.length > 0, coming, reviewsDue, commits, steps, byId: Object.fromEntries(goals.map((g) => [g.id, g])) };
+    // The cut phase ends when the weekly average reaches its target: a nudge (it is switched off by date or by hand, never silently).
+    let cutDone = null;
+    try { const nut = await loadNutrition(); if (nut && nut.cut) { const st = cutStatus(nut, today, (await effectiveWeight(store.userId(), today)).weight); if (st.state === 'reached') cutDone = st; } } catch (_) { cutDone = null; }
+    d = { cutDone, prep, books, money, pics, mood, spike, niggles, quits, cfg, goals, tasks, habits, checks, closed: closed.length > 0, coming, reviewsDue, commits, steps, byId: Object.fromEntries(goals.map((g) => [g.id, g])) };
   }
 
   const dueToday = () => d.tasks.filter((t) => t.due_date === today || t.top_date === today);
@@ -115,6 +119,7 @@ export async function render(root){
     // Aches that have lasted or got worse: first in line, because they cost the most.
     niggleNudges(d.niggles || [], today).reverse().forEach((t) => out.unshift(`<div class="nudge"><p>${esc(t)}</p><div class="btns"><a class="btn sm" href="#/health/niggles">Niggles</a></div></div>`));
     const ps = picsStatus(d.pics || [], today, LIFE_START);
+    if (d.cutDone) out.push(`<div class="nudge warn"><p><b>Cut target reached.</b> Your weekly average is at or under ${d.cutDone.targetKg} kg. Time to end the cut and go back to the base plan (v4), after applying the cut's swaps to it (no blueberries, banana post-training, 190 g dinner mince).</p><div class="btns"><a class="btn sm" href="#/health/diet">See the diet</a></div></div>`);
     if (d.prep) out.push(`<div class="nudge warn"><p>${esc(d.prep)}</p><div class="btns"><a class="btn sm" href="#/week">Open meal prep</a></div></div>`);
     if (d.money) moneyNudges(d.money, today).forEach((t) => out.push(`<div class="nudge warn"><p>${esc(t)}</p><div class="btns"><a class="btn sm" href="#/money">Money</a></div></div>`));
     if (ps.overdue) out.push(`<div class="nudge warn"><p>${esc(ps.nudge)}</p><div class="btns"><a class="btn sm" href="#/health/checkin">Check-in</a></div></div>`);

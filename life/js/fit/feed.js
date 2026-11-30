@@ -10,7 +10,7 @@
 // whenever Today or Week loads, so past weeks keep their final score.
 import { db } from './db.js';
 import { finishedSince } from '../books.js';
-import { loadNutrition, inNutritionPlan } from './nutrition.js';
+import { loadNutrition, inNutritionPlan, planFor } from './nutrition.js';
 import { todayStr, addDays, startOfWeek } from './utils.js';
 import * as store from '../store.js';
 import { endInBreak } from '../away.js';
@@ -65,7 +65,7 @@ export async function syncFit(weekStart, goalRows = []){
         byDate[c.log_date] = byDate[c.log_date] || {};
         byDate[c.log_date][key] = (byDate[c.log_date][key] || 0) + 1;
       });
-      mealDays = Object.values(byDate).filter((keys) => Object.entries(keys).some(([k, n]) => nut.dayTypes[k] && n >= nut.dayTypes[k].meals.length)).length;
+      mealDays = Object.entries(byDate).filter(([date, keys]) => { const dts = planFor(nut, date).dayTypes; return Object.entries(keys).some(([k, n]) => dts[k] && n >= dts[k].meals.length); }).length;
     }
     const weighed = logs.filter((l) => l.weight_kg != null).length;
 

@@ -2,8 +2,8 @@
 // long run day, rest day ...) showing every meal and its foods scaled to your current weight, the day's totals, which
 // weekday is which type, and the plan's own rules. Read-only: ticking meals eaten is on Today and Health -> Day.
 import { esc, wire, empty } from '../ui.js';
-import { todayStr, formatDateShort } from '../fit/utils.js';
-import { loadNutrition, inNutritionPlan, buildDay, effectiveWeight, describeScaling, adjustEnabled, dayTotalsLine } from '../fit/nutrition.js';
+import { todayStr, formatDateShort, addDays } from '../fit/utils.js';
+import { loadNutrition, inNutritionPlan, buildDay, effectiveWeight, describeScaling, adjustEnabled, dayTotalsLine, planFor, keyFor, cutStatus } from '../fit/nutrition.js';
 import { userId } from '../store.js';
 
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -41,32 +41,83 @@ function rulesHtml(plan){
   </section>`;
 }
 
+const money = (n) => Math.round(Number(n));
+
+// The cut phase's own rules, from the plan row (rules jsonb): what it is, ends, food rules, the guardrails that add carbs back, the
+// fixed rules and the weekly-average weight checkpoints. Text comes straight from the plan.
+function cutRulesHtml(plan, weekly){
+  const r = plan.rules || {}, g = r.guardrails || {};
+  const group = (title, body) => `<details class="drop" data-k="cut-${esc(title)}"><summary>${esc(title)}</summary>${body}</details>`;
+  const cps = Object.entries(r.weight_checkpoints || {});
+  return `<section class="panel"><h2>Cut phase rules</h2>
+    <p class="hint">${esc(r.ends || '')}</p>
+    ${group('Food rules', list(r.food_rules))}
+    ${group('Weekly average weight checkpoints (Mondays)', `<ul class="plan-rule-list">${cps.map(([d, w]) => `<li><b>${esc(d)}</b>: ${esc(w)}${typeof w === 'number' ? ' kg' : ''}</li>`).join('')}</ul><p class="hint">Weigh-ins: morning, before food, after toilet.</p>`)}
+    ${group('Guardrails: when to add carbs back', `<p><b>${esc(g.action || '')}</b> if any of these happen:</p>${list(g.triggers)}`)}
+    ${group('Fixed rules', list(r.fixed_rules))}
+    ${r.changes_log ? group('Changes', list(r.changes_log)) : ''}
+    ${r.note ? `<p class="hint">${esc(r.note)}</p>` : ''}
+    <p class="hint">Weekly average ${weekly} kcal a day. Protein aim ${esc((r.protein_target_g || {}).aim || '')} g.</p>
+  </section>`;
+}
+
 export async function renderDiet(body){
   const today = todayStr();
   const nut = await loadNutrition();
   if (!nut) { body.innerHTML = `<section class="panel">${empty('The meal plan is not loaded.')}</section>`; return; }
   const refDate = inNutritionPlan(nut, today) ? today : nut.plan.start_date;
   const weightInfo = await effectiveWeight(userId(), refDate);
-  const days = Object.fromEntries(nut.dayTypeList.map((t) => [t.key, buildDay(nut, { date: refDate, weight: weightInfo.weight, enabled: adjustEnabled(), key: t.key })]));
-  const todayKey = inNutritionPlan(nut, today) ? nut.plan.week_map[DOW[(new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7]] : null;
-  let active = todayKey && days[todayKey] ? todayKey : nut.dayTypeList[0].key;
+  const status = cutStatus(nut, today, weightInfo.weight);
+  // Two plans to look at: the cut phase (fixed quantities) and the base v4 plan (scaled to your weight). Open on the cut once it is
+  // within a week of starting or running; otherwise on v4.
+  const soon = nut.cut && status.state !== 'ended' && status.state !== 'none' && today >= addDays(status.startsOn, -7);
+  const plans = [['v5', 'Cut phase'], ['v4', 'Base plan (v4)']].filter(([id]) => id === 'v4' || nut.cut);
+  let which = soon ? 'v5' : 'v4';
+  let active = null;
+
+  const build = (id) => {
+    const date = id === 'v5' ? nut.cut.plan.start_date : refDate;
+    const ctx = planFor(nut, date, id);
+    const days = Object.fromEntries(ctx.dayTypeList.map((t) => [t.key, buildDay(nut, { date, plan: id, weight: weightInfo.weight, enabled: adjustEnabled(), key: t.key })]));
+    return { ctx, days };
+  };
+  const built = Object.fromEntries(plans.map(([id]) => [id, build(id)]));
+  const todayKey = (id) => { const ctx = planFor(nut, today); return ctx.version === id && inNutritionPlan(nut, today) ? keyFor(nut, today) : null; };
+
+  const statusLine = () => {
+    if (!nut.cut) return '';
+    const fmt = formatDateShort;
+    const avg = weightInfo.weight != null ? ` Your weekly average is ${weightInfo.weight} kg.` : '';
+    if (status.state === 'before') return `<p class="hint"><b>The cut starts ${fmt(status.startsOn)}.</b> Until then the base plan (v4) applies.${avg} It runs until the weekly average reaches ${status.targetKg} kg or ${fmt(status.endsOn)}, whichever comes first.</p>`;
+    if (status.state === 'active') return `<p class="hint"><b>The cut is on</b> (since ${fmt(status.startsOn)}, until ${status.targetKg} kg or ${fmt(status.endsOn)}).${avg}</p>`;
+    if (status.state === 'reached') return `<p class="hint"><b>You are at or under ${status.targetKg} kg.</b> Time to go back to the base plan (v4).${avg}</p>`;
+    return `<p class="hint">The cut phase has ended (${fmt(status.endsOn)}). The base plan (v4) applies.</p>`;
+  };
 
   const draw = () => {
-    const day = days[active];
-    body.innerHTML = `<section class="panel"><h2>Your diet <small>${esc(nut.plan.title || 'Nutrition plan')}</small></h2>
-        <div class="seg">${nut.dayTypeList.map((t) => `<button type="button" class="${t.key === active ? 'on' : ''}" data-act="dietday" data-id="${esc(t.key)}">${esc(t.label)}${t.key === todayKey ? ' · today' : ''}</button>`).join('')}</div>
+    const { ctx, days } = built[which];
+    if (!active || !days[active]) active = todayKey(which) && days[todayKey(which)] ? todayKey(which) : ctx.dayTypeList[0].key;
+    const day = days[active], tk = todayKey(which);
+    const weekly = which === 'v5' ? money(ctx.plan.planned_avg_kcal) : money(nut.plan.planned_avg_kcal);
+    body.innerHTML = `<section class="panel"><h2>Your diet <small>${esc(ctx.plan.title || 'Nutrition plan')}</small></h2>
+        ${plans.length > 1 ? `<div class="seg">${plans.map(([id, label]) => `<button type="button" class="${id === which ? 'on' : ''}" data-act="dietplan" data-id="${id}">${esc(label)}</button>`).join('')}</div>` : ''}
+        ${statusLine()}
+        <div class="seg">${ctx.dayTypeList.map((t) => `<button type="button" class="${t.key === active ? 'on' : ''}" data-act="dietday" data-id="${esc(t.key)}">${esc(t.label)}${t.key === tk ? ' · today' : ''}</button>`).join('')}</div>
         <p class="hint">${esc(describeScaling(day, weightInfo))}${day.appliesTo ? ` Applies to: ${esc(day.appliesTo)}.` : ''}</p>
-        ${day.meals.map((m, i) => mealHtml(m, day.key, i)).join('')}
+        ${day.meals.map((m, i) => mealHtml(m, `${which}-${day.key}`, i)).join('')}
         <div class="btns"><button type="button" class="btn sm" data-act="dietopen">Open all meals</button><button type="button" class="btn sm" data-act="dietclose">Close all</button></div>
         <div class="row"><span class="rt"><span class="rtitle"><b>Day total</b></span><span class="rmeta"><span>${esc(dayTotalsLine(day.totals))}</span></span></span></div>
-        ${day.key === 'long_run_day' ? '<p class="hint">Long run days also move with that week\'s long run distance; Today and Week apply it.</p>' : ''}</section>
-      <section class="panel"><h2>Which day is which</h2>${DOW.map((d) => { const k = nut.plan.week_map[d], t = nut.dayTypes[k]; return t ? `<div class="row"><span class="rt"><span class="rtitle">${FULL[d]}</span></span><span class="right">${esc(t.label)}</span></div>` : ''; }).join('')}
-        <p class="hint">Weights or Both picked on Today gives lift-day meals, Cardio gives run-day meals. Plan from ${formatDateShort(nut.plan.start_date)} to ${formatDateShort(nut.plan.end_date)}.</p></section>
-      ${rulesHtml(nut.plan)}`;
+        ${day.key === 'long_run_day' && which === 'v4' ? '<p class="hint">Long run days also move with that week\'s long run distance; Today and Week apply it.</p>' : ''}</section>
+      <section class="panel"><h2>Which day is which</h2>${DOW.map((d) => { const k = ctx.plan.week_map[d], t = ctx.dayTypes[k]; return t ? `<div class="row"><span class="rt"><span class="rtitle">${FULL[d]}</span></span><span class="right">${esc(t.label)}</span></div>` : ''; }).join('')}
+        <p class="hint">Weights or Both picked on Today gives lift-day meals, Cardio gives run-day meals. ${which === 'v5' ? `The cut runs from ${formatDateShort(ctx.plan.start_date)} to ${formatDateShort(ctx.plan.end_date)}, with the base plan on Fri 8, Sat 9 and Sun 10 Jan for the half marathon.` : `Plan from ${formatDateShort(nut.plan.start_date)} to ${formatDateShort(nut.plan.end_date)}.`}</p></section>
+      ${which === 'v5' ? cutRulesHtml(ctx.plan, weekly) : rulesHtml(nut.plan)}`;
   };
   draw();
+  const keepOpen = (fn) => { const open = new Set(Array.from(body.querySelectorAll('details[open]')).map((d) => d.dataset.k)); fn(); body.querySelectorAll('details').forEach((d) => { if (open.has(d.dataset.k)) d.open = true; }); };
   wire(body, {
     dietopen(){ body.querySelectorAll('.meal details').forEach((d) => { d.open = true; }); },
     dietclose(){ body.querySelectorAll('.meal details').forEach((d) => { d.open = false; }); },
-    dietday(n){ const open = new Set(Array.from(body.querySelectorAll('details[open]')).map((d) => d.dataset.k)); active = n.dataset.id; draw(); body.querySelectorAll('details').forEach((d) => { if (open.has(d.dataset.k)) d.open = true; }); } });
+    dietplan(n){ which = n.dataset.id; active = null; draw(); },
+    dietday(n){ keepOpen(() => { active = n.dataset.id; draw(); }); }
+  });
 }
