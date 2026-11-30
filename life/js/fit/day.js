@@ -29,8 +29,9 @@ async function loadSwap(date){
 async function loadDay(date){
   const uid = userId();
   // Garmin is extra: if it isn't connected (or the tables can't be read) the day still loads.
-  const [bundle, nut, tpls, swap, acts, ticks] = await Promise.all([db.getDayBundle(date), loadNutrition(), liftTemplates(), loadSwap(date).catch(() => null),
-    garmin.activities(date, date).catch(() => []), garmin.autoticks(date, date).catch(() => [])]);
+  const [bundle, nut, tpls, swap, acts, ticks, hevyWk, hevyTicks] = await Promise.all([db.getDayBundle(date), loadNutrition(), liftTemplates(), loadSwap(date).catch(() => null),
+    garmin.activities(date, date).catch(() => []), garmin.autoticks(date, date).catch(() => []),
+    db.hevy.listWorkouts(uid, new Date(Date.parse(`${date}T00:00:00Z`) - 864e5).toISOString()).catch(() => []), db.hevy.autoticks(uid, date, date).catch(() => [])]);
   let day = null, weightInfo = null;
   if (inNutritionPlan(nut, date)) {
     weightInfo = await effectiveWeight(uid, date);
@@ -42,6 +43,7 @@ async function loadDay(date){
   return {
     bundle, nut, tpls, day, weightInfo,
     garmin: { acts, ticked: ticks.length ? ticks[0].activity_id : null },
+    hevy: { workouts: hevyWk.filter((w) => londonDay(w.start_time) === date), ticked: hevyTicks.length > 0 },
     checks: { ...(bundle.checks || {}) },
     picks: bundle.picks || { weights: false, cardio: false },
     names: bundle.pick_sessions || {},
@@ -55,6 +57,30 @@ function exercisesHtml(tpl){
   if (!tpl || !tpl.exercises || !tpl.exercises.length) return '';
   return `<details class="drop" data-k="ex-${esc(tpl.name)}"><summary>Exercises (${tpl.exercises.length})</summary><ol class="exlist">${tpl.exercises.map((x) => `
     <li><b>${esc(x.name)}</b><span>${esc(x.sets || '')}</span>${x.note ? `<em>${esc(x.note)}</em>` : ''}</li>`).join('')}</ol></details>`;
+}
+
+const londonDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+
+// What Hevy shows for the day against the plan. A title that matches the planned (or picked) lift ticks the session
+// by itself (hevy-sync, every half hour). One that doesn't is only flagged: on a day with no lift planned it suggests a swap.
+function hevyFlag(c, sessions){
+  const wk = c.hevy.workouts;
+  if (!wk.length) return null;
+  const lifts = sessions.filter((s) => s.session_type === 'lift').map((s) => String(s.title || '').trim().toLowerCase());
+  const matched = wk.find((w) => lifts.includes(String(w.title || '').trim().toLowerCase()));
+  if (matched) return { kind: c.hevy.ticked ? 'ticked' : 'matched', title: matched.title };
+  const t = wk[0].title;
+  return lifts.length ? { kind: 'nomatch', title: t, planned: sessions.find((s) => s.session_type === 'lift').title } : { kind: 'offplan', title: t };
+}
+
+function hevyHtml(c, sessions){
+  const f = hevyFlag(c, sessions);
+  if (!f) return '';
+  const q = (x) => `"${esc(x)}"`;
+  if (f.kind === 'ticked') return `<p class="hint"><span class="pill good">Ticked from Hevy</span> ${q(f.title)} is in Hevy, so the session is ticked.</p>`;
+  if (f.kind === 'matched') return `<p class="hint">${q(f.title)} is in Hevy. It ticks the session on the next sync (every half hour).</p>`;
+  if (f.kind === 'nomatch') return `<p class="hint">Hevy has ${q(f.title)} today, which doesn't match the planned ${q(f.planned)}, so I haven't ticked it. Tick it yourself if it counts.</p>`;
+  return `<p class="hint"><b>You lifted today</b> (${q(f.title)} in Hevy) but today isn't a lift day in the plan. If it should count, use "Swap with another day this week" below; it ticks on the next sync once the day matches.</p>`;
 }
 
 function sessionHtml(s, c, compact){
@@ -140,7 +166,8 @@ function swapHtml(c, date){
   if (!c.swap || !c.swap.dates.includes(date)) return '';
   const sources = sourcesFor(c.swap.dates, c.swap.swaps);
   const from = sources[date] !== date ? sources[date] : null;
-  return `<details class="drop" data-k="swap" ${from ? 'open' : ''}><summary>Swap with another day this week${from ? ' (swapped)' : ''}</summary>
+  const flagged = (() => { const f = hevyFlag(c, c.bundle.sessions || []); return !!f && f.kind === 'offplan'; })();
+  return `<details class="drop" data-k="swap" ${from || flagged ? 'open' : ''}><summary>Swap with another day this week${from ? ' (swapped)' : ''}</summary>
     ${from ? `<p class="hint">Showing ${esc(formatDayLabel(from))}'s planned session.</p>` : '<p class="hint">Trade today\'s planned session with another day in the same week. The plan itself never changes.</p>'}
     <div class="wrapf"><select class="field" id="swapWith" aria-label="Swap with">${dayOptionsHtml(c.swap.dates, sources, c.swap.planByDate, { exclude: date })}</select>
     <button type="button" class="btn" data-act="swap">Swap</button>${c.swap.swaps.length ? '<button type="button" class="btn ghost" data-act="swapreset">Reset this week</button>' : ''}</div></details>`;
@@ -163,6 +190,7 @@ function html(c, opts){
   return `
     ${pw ? `<p class="hint">Week ${pw.week_number} of ${pw.total_weeks} · ${esc(pw.phase)} · ${esc(pw.load)} load${!opts.compact && pw.notes ? ` · ${esc(pw.notes)}` : ''}</p>` : ''}
     ${sessions.length ? sessions.map((s) => sessionHtml(s, c, opts.compact)).join('') : '<p class="hint">Nothing is planned for this day.</p>'}
+    ${hevyHtml(c, sessions)}
     ${garminHtml(c, sessions, opts.compact)}
     ${pickerHtml(c, hasPlanned)}
     ${mealsHtml(c, opts.compact)}
