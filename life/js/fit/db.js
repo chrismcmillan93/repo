@@ -471,6 +471,12 @@ export const db = {
   // Lifting tab: a read-only mirror of Hevy, filled by the `hevy-sync`
   // Edge Function. The browser never writes these tables.
   hevy: {
+    // Days where a Hevy workout ticked the lift session for you (written by `hevy-sync`).
+    async autoticks(userId, from, to){
+      const { data, error } = await supabase.from('hevy_autoticks').select('log_date, hevy_workout_id').eq('user_id', userId).gte('log_date', from).lte('log_date', to);
+      checkError(error);
+      return data || [];
+    },
     async syncState(userId){
       const { data, error } = await supabase
         .from('hevy_sync_state')

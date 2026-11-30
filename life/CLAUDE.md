@@ -592,6 +592,16 @@ in Hevy does not overwrite it). It also runs by itself: `pg_cron` job `hevy-sync
 `..._fitness_hevy_sync_cron`) posts with the same `x-cron-key` as `garmin-sync` (`fitness.garmin_config.cron_key`), for the user in
 `hevy_sync_state`. So workouts, lifts and weigh-ins arrive without opening the app. 401 with no session, 403 with a wrong key.
 
+## Hevy auto-tick of the day's lift (2026-11-30)
+
+`hevy-sync` (deployed v5) ticks `session:lift` for a day when a Hevy workout **with logged sets** has a **title equal to the day's planned lift session**
+(`plan_days.session` after any day swap; case-insensitive, trimmed: "Full Body #1" matches, "Full Body #1 (copy)" and "Afternoon workout" don't). A **Weights pick**
+(`pick:weights`) matches the picked session name instead; a Cardio-only pick is skipped. Dates are London dates, from 30 Nov 2026, looking back 7 days.
+`fitness.hevy_autoticks` (one row per day, like `garmin_autoticks`) remembers the day, so **unticking by hand sticks**. Never unticks anything. Runs on the half-hourly cron.
+The app (`fit/day.js` `hevyHtml`) shows what Hevy has for the day: "Ticked from Hevy"; "ticks on the next sync"; a lift that doesn't match the plan (not ticked, tick it yourself);
+or, on a day with no lift planned, "You lifted today ... use Swap with another day" (the swap section opens). Once swapped so the day matches, the next sync ticks it.
+Runs are still ticked from Garmin (`session:run`). Tested live on 30 Nov (Full Body #1 ticked).
+
 ## Not built yet
 
 (The day swap is on both Today and Health → Day: `fit/day.js` shows it in compact and full mode.)
