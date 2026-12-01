@@ -68,3 +68,12 @@ test('the pace marker moves a little every day, not in whole percents', () => {
   const a = goalExpectedExact(g, '2026-12-01'), b = goalExpectedExact(g, '2026-12-02');
   assert.ok(a > 0 && b > a && b - a < 1);
 });
+
+import { tasksForDay } from '../js/taskday.js';
+test('tasksForDay: done on the day, and open tasks first due on it (even if carried since)', () => {
+  const t = (id, o) => ({ id, status: 'open', due_date: null, due_first: null, done_on: null, top_date: null, ...o });
+  const list = [t('a', { status: 'done', done_on: '2026-12-01' }), t('b', { due_date: '2026-12-02', due_first: '2026-12-01' }), t('c', { due_date: '2026-12-01' }), t('d', { due_date: '2026-12-03' }), t('e', { status: 'done', done_on: '2026-12-02' }), t('f', { top_date: '2026-12-01', due_date: '2026-12-04' })];
+  const r = tasksForDay(list, '2026-12-01');
+  assert.deepEqual(r.done.map((x) => x.id), ['a']);
+  assert.deepEqual(r.open.map((x) => x.id), ['b', 'c', 'f']);
+});

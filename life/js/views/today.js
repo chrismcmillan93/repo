@@ -22,10 +22,13 @@ import { loadMoneySummary, moneyNudges } from './money.js';
 import { LIFE_START } from '../start.js';
 import { nowOn, stageLabel } from '../books.js';
 import { prepNudge } from './mealprep.js';
+import { renderPastDay } from './pastday.js';
 import { loadNutrition, effectiveWeight, cutStatus } from '../fit/nutrition.js';
 import { raceCountdown, countdownText } from '../training.js';
 
-export async function render(root){
+export async function render(root, params = []){
+  // #/today/<date>: a past day to catch up on (pastday.js)
+  if (/^\d{4}-\d\d-\d\d$/.test(params[0] || '')) return renderPastDay(root, params[0]);
   const today = todayStr();
   const weekStart = startOfWeek(today);
   let d = null;
@@ -175,7 +178,8 @@ export async function render(root){
     root.querySelector('#coming').innerHTML = `<h2>Coming up <small><a href="#/events">All events</a></small></h2>${d.coming.length ? d.coming.slice(0, 4).map((e) => countdownRow(e)).join('') : empty('No trips or events yet.')}`;
   }
 
-  root.innerHTML = `<div id="nudges" class="stack"></div><div class="cols"><div class="stack" id="left"></div><div class="stack">
+  const yesterday = addDays(today, -1);
+  root.innerHTML = `${yesterday >= LIFE_START ? `<div class="weeknav"><a class="btn sm" href="#/today/${yesterday}">‹ Yesterday</a><span class="hint">Missed ticking something? Go back and tick it off.</span><label class="lab inline">Go to<input class="field" type="date" data-act="gotoday" min="${LIFE_START}" max="${yesterday}" value="" aria-label="Go to an earlier day"></label></div>` : ''}<div id="nudges" class="stack"></div><div class="cols"><div class="stack" id="left"></div><div class="stack">
     <div id="trips" class="stack"></div>
     <section class="panel" id="recovery" hidden></section>
     <section class="panel" id="mood"></section>
@@ -188,6 +192,7 @@ export async function render(root){
   const mountFit = () => mountDay(root.querySelector('#fit'), today, { compact: true, onChange: async () => { await syncFit(weekStart, d.goals); d.commits = await weekCommitments(weekStart); draw(); } });
   const find = (id) => d.tasks.find((t) => t.id === id);
   wire(root, {
+    gotoday(n){ if (n.value && n.value < today && n.value >= LIFE_START) location.hash = `#/today/${n.value}`; },
     ...commitActs({ find: (id) => d.commits.find((c) => c.id === id), refresh, weekStart: () => weekStart }),
     async task(n){ await setTaskDone(find(n.dataset.id), n.checked); await refresh(); },
     async top(n){ await store.tasks.set(n.dataset.id, { top_date: today, due_date: today }); await refresh(); },
@@ -219,7 +224,7 @@ export async function render(root){
     async closeday(f){
       const v = formData(f), due = dueToday(), missed = due.filter((t) => t.status === 'open');
       await Promise.all(missed.map((t) => store.journal.add({ entry_date: today, kind: 'miss', body: `${t.title}: ${(v[`why-${t.id}`] || '').trim() || 'no reason given'}` })));
-      await Promise.all(missed.map((t) => store.tasks.set(t.id, { due_date: addDays(today, 1), top_date: null, carried_count: t.carried_count + 1 })));
+      await Promise.all(missed.map((t) => store.tasks.set(t.id, { due_date: addDays(today, 1), top_date: null, carried_count: t.carried_count + 1, due_first: t.due_first || t.due_date || today })));
       await store.journal.add({ entry_date: today, kind: 'close', body: `${due.length - missed.length} of ${due.length} done` });
       closing = false;
       toast('Day closed. Unfinished tasks moved to tomorrow.');

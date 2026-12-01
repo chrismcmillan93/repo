@@ -18,7 +18,7 @@ export function registerSw(){
 }
 
 // Which build this page is (shown in Settings). Bump with sw.js VERSION on every release.
-export const BUILD = '2026-12-01a';
+export const BUILD = '2026-12-01c';
 
 // Force the newest version. The service worker is network-first and revalidates every file
 // (`cache: 'no-cache'`, see sw.js), so while it is running a reload always gets fresh files. The old
@@ -95,10 +95,37 @@ export async function enablePush(){
   const { publicKey } = await callPush('key');
   let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) });
+  await saveSubscription(sub);
+  return sub;
+}
+// Saves this device's browser subscription on the server (life.push_subscriptions); nothing can be sent to a device until this row exists.
+export async function saveSubscription(sub){
   const j = sub.toJSON();
   const device = isIos() ? 'iPhone / iPad' : /android/i.test(navigator.userAgent) ? 'Android' : 'Computer';
   await store.upsertOn('push_subscriptions', { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, device }, 'endpoint');
-  return sub;
+}
+
+// Walks through everything a notification needs and says which step fails: [{ label, ok, detail }].
+export async function diagnosePush(){
+  const steps = [], add = (label, ok, detail = '') => steps.push({ label, ok: !!ok, detail });
+  const supported = pushSupported();
+  add('This browser can receive notifications', supported, supported ? '' : (isIos() && !isStandalone() ? 'On iPhone, open Life from its Home Screen icon (Share, then Add to Home Screen). A Safari tab cannot receive notifications.' : 'Use Chrome, Edge or Firefox, or the installed app.'));
+  if (!supported) return steps;
+  const perm = Notification.permission;
+  add('Permission to show notifications', perm === 'granted', perm === 'granted' ? '' : perm === 'denied' ? 'Blocked for this site. Allow notifications for it in the browser or phone settings, then reload.' : 'Not asked yet. Tap Turn on notifications.');
+  let reg = null;
+  try { reg = await navigator.serviceWorker.getRegistration(); } catch (_) { reg = null; }
+  add('Background worker is running', !!(reg && reg.active), reg && reg.active ? '' : 'Not registered. Reload the app once (and make sure it is opened over https).');
+  let sub = null, subErr = '';
+  try { sub = reg ? await reg.pushManager.getSubscription() : null; } catch (e) { subErr = e.message; }
+  add('This device is subscribed', !!sub, sub ? '' : (subErr || 'No subscription yet. Tap Turn on notifications.'));
+  let saved = false, saveErr = '';
+  try { saved = sub ? (await store.pushSubs.list((q) => q.eq('endpoint', sub.endpoint))).length > 0 : false; } catch (e) { saveErr = e.message; }
+  add('This device is saved on the server', saved, saved ? '' : (saveErr || (sub ? 'Subscribed in the browser but not saved, so nothing can be sent to it. Tap Fix this device.' : '')));
+  let reach = false, reachErr = '';
+  try { await callPush('key'); reach = true; } catch (e) { reachErr = e.message; }
+  add('The notification server answers', reach, reach ? '' : reachErr);
+  return steps;
 }
 export async function disablePush(){
   const sub = await currentSubscription();
