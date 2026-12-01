@@ -12,7 +12,7 @@ export const PRIVATE_TABLES = ['quits', 'quit_slips', 'quit_cravings', 'quit_rea
 export const FITNESS_TABLES = ['daily_logs', 'daily_checks', 'pick_sessions', 'day_swaps', 'plan_checkins', 'weekly_checkins', 'race_results', 'race_booked', 'week_list_ticks', 'races'];
 // A stable order per table, so paging through a big one never skips or repeats a row.
 const ORDER = {
-  habit_checks: ['check_date', 'habit_id'], playbook_progress: ['directive_key'], settings: ['user_id'],
+  daily_mood: ['mood_date'], habit_checks: ['check_date', 'habit_id'], playbook_progress: ['directive_key'], settings: ['user_id'],
   daily_logs: ['log_date'], daily_checks: ['log_date', 'item_id'], pick_sessions: ['log_date', 'kind'], day_swaps: ['log_date'],
   plan_checkins: ['week_number'], weekly_checkins: ['week_number'], race_results: ['race_id'], race_booked: ['race_id'],
   week_list_ticks: ['week_start_date', 'list', 'item_key'], races: ['race_date', 'name']
