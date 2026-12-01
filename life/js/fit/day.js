@@ -142,7 +142,7 @@ function mealsHtml(c, compact){
       </details></div>`;
   }).join('');
   const target = c.meals.reduce((s, m) => s + (Number(m.kcal) || 0), 0);
-  const floor = c.day ? Number(c.nut.plan.protein_floor_g) : (c.bundle.target && c.bundle.target.protein_floor_g) || 0;
+  const floor = c.day ? Number(c.day.proteinFloor) : (c.bundle.target && c.bundle.target.protein_floor_g) || 0;
   const label = c.day ? c.day.label : c.dayType;
   return `<p class="sub">${esc(label)} meals${c.day && c.day.fromPick ? ' · following your pick' : ''}</p>
     <div class="fuel"><div><span>Calories</span><b>${Math.round(kcal)} / ${target} kcal</b>${bar(100 * kcal / (target || 1), null, kcal > target ? 'warn' : '')}</div>
