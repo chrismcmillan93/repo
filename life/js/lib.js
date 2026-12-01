@@ -38,9 +38,10 @@ export async function touchGoal(goalId){
 
 // Tick or untick a task: moves its commitment, stamps its goal, and queues the
 // next occurrence of a repeating task.
-export async function setTaskDone(task, done){
+// `on` is the day it counts as done: today, or an earlier day when catching up (Today -> a past day).
+export async function setTaskDone(task, done, on = todayStr()){
   const today = todayStr();
-  await store.tasks.set(task.id, done ? { status: 'done', done_on: today } : { status: 'open', done_on: null });
+  await store.tasks.set(task.id, done ? { status: 'done', done_on: on } : { status: 'open', done_on: null });
   if (task.commitment_id) {
     const [c] = await store.commitments.list((q) => q.eq('id', task.commitment_id));
     if (c) await store.commitments.set(c.id, { done_count: Math.max(0, c.done_count + (done ? 1 : -1)) });
@@ -59,8 +60,9 @@ export async function carryOver(openTasks){
   if (isAway()) return; // away mode: overdue tasks wait, nothing counts as carried over
   const today = todayStr();
   const late = openTasks.filter((t) => t.status === 'open' && t.due_date && t.due_date < today);
-  await Promise.all(late.map((t) => store.tasks.set(t.id, { due_date: today, carried_count: t.carried_count + 1 })));
-  late.forEach((t) => { t.due_date = today; t.carried_count += 1; });
+  // due_first keeps the day it was originally due, so that day's catch-up view can still show it.
+  await Promise.all(late.map((t) => store.tasks.set(t.id, { due_date: today, carried_count: t.carried_count + 1, due_first: t.due_first || t.due_date })));
+  late.forEach((t) => { t.due_first = t.due_first || t.due_date; t.due_date = today; t.carried_count += 1; });
 }
 
 // "Kept" is about the week, so monthly commitments (which stay open all month) are left out.

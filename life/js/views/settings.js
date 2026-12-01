@@ -2,7 +2,7 @@
 import * as store from '../store.js';
 import { esc, pill, wire, formData, options } from '../ui.js';
 import { toast } from '../fit/utils.js';
-import { isStandalone, isIos, canPromptInstall, promptInstall, pushSupported, currentSubscription, enablePush, disablePush, sendTestPush, BUILD, refreshApp } from '../pwa.js';
+import { isStandalone, isIos, canPromptInstall, promptInstall, pushSupported, currentSubscription, enablePush, disablePush, sendTestPush, diagnosePush, BUILD, refreshApp } from '../pwa.js';
 import { garmin, garminPrefs, syncSummary, syncError } from '../fit/garmin.js';
 import { todayStr, addDays, formatDateShort } from '../fit/utils.js';
 import { breakList, addBreak, updateBreak, removeBreak } from '../away.js';
@@ -11,7 +11,7 @@ import { buildBackup, saveBackup } from '../backup.js';
 import { daysBetween } from '../lib.js';
 
 export async function render(root){
-  let cfg = {}, sub = null, devices = [], gstate = null, editing = null;
+  let cfg = {}, sub = null, devices = [], gstate = null, editing = null, pushCheck = null;
   async function load(){ [cfg, sub, devices, gstate] = await Promise.all([store.settings.get(), currentSubscription().catch(() => null), store.pushSubs.list((q) => q.order('created_at')), garmin.state().catch(() => null)]); }
   const when = (iso) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -109,11 +109,14 @@ export async function render(root){
     let pushHtml;
     if (!pushSupported()) pushHtml = `<p class="hint">${isIos() && !installed ? 'On iPhone, notifications only work in the installed app. Install it first (above), open it from the icon, then come back here.' : 'This browser cannot receive notifications.'}</p>`;
     else if (Notification.permission === 'denied') pushHtml = '<p class="hint">Notifications are blocked for this site. Allow them in your browser or phone settings, then reload.</p>';
+    else if (sub && !devices.some((x) => x.endpoint === sub.endpoint)) pushHtml = `<p>${pill('Not working yet', 'bad')} This device is subscribed in the browser but was never saved on the server, so nothing can be sent to it.</p><div class="btns"><button class="btn pri" data-act="pushon">Fix this device</button></div>`;
     else pushHtml = sub ? `<p>${pill('On for this device', 'good')}</p><div class="btns"><button class="btn" data-act="test">Send a test</button><button class="btn ghost" data-act="pushoff">Turn off on this device</button></div>`
       : '<div class="btns"><button class="btn pri" data-act="pushon">Turn on notifications</button></div>';
     root.innerHTML = `<div class="cols"><div class="stack">
       <section class="panel"><h2>Install on your phone</h2><p class="hint">Opens full screen like an app, works with no signal (read-only), and is needed for notifications on iPhone.</p>${installHtml}</section>
       <section class="panel"><h2>Notifications</h2>${pushHtml}
+        <div class="btns"><button class="btn sm" data-act="pushcheck">Check why they might not arrive</button></div>
+        ${pushCheck ? `<div class="stack">${pushCheck.map((s) => `<div class="row"><span class="rt"><span class="rtitle">${s.ok ? '\u2713' : '\u2717'} ${esc(s.label)}</span>${s.detail ? `<span class="rmeta">${esc(s.detail)}</span>` : ''}</span>${pill(s.ok ? 'OK' : 'Fix', s.ok ? 'good' : 'bad')}</div>`).join('')}</div>` : ''}
         <form data-act="times" class="stack"><label class="row"><input type="checkbox" name="morning_on" ${p.morning_on ? 'checked' : ''}><span class="rt"><span class="rtitle">Morning brief</span><span class="rmeta">Today's session, readiness, top three, tasks due, goal actions that are overdue, due today or due tomorrow, and the next event</span></span>
           <input class="field" type="time" name="morning" value="${esc(p.morning)}" aria-label="Morning brief time"></label>
           <label class="row"><input type="checkbox" name="evening_on" ${p.evening_on ? 'checked' : ''}><span class="rt"><span class="rtitle">Evening reminder</span><span class="rmeta">Only if the day isn't closed yet. Names goal actions still open. Sundays add the weekly review.</span></span>
@@ -133,9 +136,20 @@ export async function render(root){
   window.addEventListener('life:installable', () => { if (root.isConnected) draw(); });
   wire(root, {
     async install(){ if (await promptInstall()) toast('Installed'); draw(); },
-    async pushon(b){ b.disabled = true; try { await enablePush(); toast('Notifications on'); } catch (err) { toast(err.message); } await refresh(); },
+    async pushon(b){
+      b.disabled = true;
+      try {
+        await enablePush();
+        // Prove it end to end: send a real test straight away and say what happened.
+        const r = await sendTestPush().catch((e) => ({ sent: 0, error: e.message }));
+        toast(r.sent ? 'Notifications on. A test is on its way.' : `Saved, but the test did not send${r.error ? `: ${r.error}` : ''}`);
+      } catch (err) { toast(err.message); }
+      pushCheck = await diagnosePush().catch(() => null);
+      await refresh();
+    },
+    async pushcheck(b){ b.disabled = true; pushCheck = await diagnosePush(); await refresh(); },
     async pushoff(){ await disablePush(); toast('Notifications off for this device'); await refresh(); },
-    async test(){ const r = await sendTestPush(); toast(r.sent ? 'Sent. It should arrive in a few seconds.' : 'Nothing sent: no devices are set up.'); },
+    async test(){ const r = await sendTestPush(); toast(r.sent ? 'Sent. It should arrive in a few seconds.' : r.error === 'no_devices' ? 'Nothing sent: no devices are saved on the server yet. Tap Fix this device.' : 'Nothing sent: the notification service did not accept it. Try Turn off, then Turn on again on this device.'); },
     async times(f){
       const v = formData(f);
       await store.settings.save({ ...cfg, notify: { morning_on: !!v.morning_on, morning: v.morning || '07:00', evening_on: !!v.evening_on, evening: v.evening || '21:00' } });

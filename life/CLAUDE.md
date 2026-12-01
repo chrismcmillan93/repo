@@ -658,6 +658,12 @@ A second nutrition plan, **`v5` "aggressive cut"** (source: `supabase/seed/fitne
 - Hevy sets are loaded for the displayed period only (so a quarter is a handful of pages); the previous period's totals use workouts and activities only (no volume comparison). Device data, never floored to the fresh start.
 - `sw.js` `VERSION` is `v42`, `BUILD` `2026-12-01a`.
 
+## Catch up on a past day, and the notification check (2026-12-01)
+
+- **Past days** (`#/today/<date>`, `views/pastday.js`): Today has "‹ Yesterday" and a date picker at the top; a past day shows that day's tasks (done on it, or first due on it even if since carried over), habits, mood and energy, and its training and food (`mountDay`, so sessions, meals and the weigh-in tick as on the day). **A task ticked there counts as done on THAT day** (`setTaskDone(task, done, on)`; the commitment count and repeat still apply). Never a future day, nothing before 30 Nov 2026; "Back to today" and prev/next day arrows. `life.tasks.due_first` (migration `..._life_tasks_due_first`) keeps the original due date when `carryOver()` or "Close the day" moves an unfinished task forward, so yesterday's misses still show under yesterday. `taskday.js` (pure, tested) picks the tasks.
+- **Notifications check** (Settings -> Notifications -> "Check why they might not arrive", `diagnosePush()` in `pwa.js`): ticks off browser support (iPhone needs the Home Screen app), permission, the background worker, the browser subscription, **the device row saved in `life.push_subscriptions`**, and the server answering. Found 2026-12-01: **no device had ever been saved** (`push_subscriptions` empty, and `life-push` had only ever been called by cron, never from the app). Settings used to say "On for this device" from the browser subscription alone; it now also needs the saved row (otherwise "Not working yet" + **Fix this device**, which re-saves it). Turning notifications on now sends a real test immediately and reports the result. Delivery to a real phone could not be tested from the build environment.
+- `sw.js` `VERSION` is `v44`, `BUILD` `2026-12-01c`.
+
 ## Not built yet
 
 (The day swap is on both Today and Health → Day: `fit/day.js` shows it in compact and full mode.)
