@@ -651,6 +651,13 @@ A second nutrition plan, **`v5` "aggressive cut"** (source: `supabase/seed/fitne
 - **Not built:** the guardrail triggers (lift strength drop, knee, sleep, weight falling over 1.2 kg a week) are shown as text only; nothing checks them yet. The 7-day weight average used for the 94 kg check is `effectiveWeight()` (average of this week's weigh-ins).
 - `sw.js` `VERSION` is `v41`, `BUILD` `2026-11-30k`.
 
+## Training history (2026-12-01)
+
+**Health -> History** (`#/health/history`, `views/history.js`; pure logic in `js/history.js`, tests in `tests/history.test.mjs`): past workouts from **Hevy and Garmin in one list**. Period switch **Past week / month / quarter** (7 / 30 / 91 days) with "Earlier" and "Later" to step back one whole period at a time. Tiles for the period (sessions, active time, lifts with sets and tonnes lifted, run km, walk and hike km, metres climbed) with the change against the same length before it; **week by week** bars (Monday to Sunday) for the month and quarter; then every workout newest first grouped by day, with filter chips (All / Lifts / Runs / Walks and hikes / Other). Rows show time, sets and volume (lifts), distance, pace, heart rate and climb, plus **Hevy / Garmin** source pills; a lift opens to its exercises and sets (warm-up sets are left out of counts and volume).
+- **A lift in both sources shows once** (the watch records strength sessions too): per day, each Hevy workout is paired with a Garmin `strength_training` activity by closest start time; the merged row keeps Hevy's sets and volume and Garmin's time, heart rate and load. A Garmin-only strength session still lists (no exercises); a Hevy-only workout shows its own duration.
+- Hevy sets are loaded for the displayed period only (so a quarter is a handful of pages); the previous period's totals use workouts and activities only (no volume comparison). Device data, never floored to the fresh start.
+- `sw.js` `VERSION` is `v42`, `BUILD` `2026-12-01a`.
+
 ## Not built yet
 
 (The day swap is on both Today and Health → Day: `fit/day.js` shows it in compact and full mode.)
