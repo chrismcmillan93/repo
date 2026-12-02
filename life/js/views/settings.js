@@ -38,7 +38,17 @@ export async function render(root){
         <p class="hint">${left == null ? 'Garmin keys last up to a year and the sync stops when one lapses. Put the date in and Today will warn you two weeks before.' : left < 0 ? 'That date has passed: create a new key in Garmin Connect and replace the secret in Supabase.' : `${left} day${left === 1 ? '' : 's'} left. Today warns you two weeks before.`}</p>
         <div class="btns"><button class="btn">Save Garmin settings</button></div></form></section>`;
   }
-  const n = () => ({ morning_on: true, morning: '07:00', evening_on: true, evening: '21:00', ...(cfg.notify || {}) });
+  const NOTIFY_DEFAULTS = { morning_on: true, morning: '07:00', evening_on: true, evening: '21:00', prep_on: true, prep: '17:00', payday_on: true, payday: '08:00', events_on: true, events: '18:00', weigh_on: true, weigh: '08:30' };
+  const n = () => ({ ...NOTIFY_DEFAULTS, ...(cfg.notify || {}) });
+  // One row per notification: its switch and time, and what it says.
+  const KINDS = [
+    ['morning', 'Morning brief', "Today's session, readiness, top three, tasks due, goal actions that are overdue, due today or due tomorrow, payments going out, the next event, and when the cut's target weight is reached"],
+    ['evening', 'Evening reminder', "Only if the day isn't closed yet. Names goal actions still open. Sundays add the weekly review."],
+    ['prep', 'Meal prep', 'Sunday evening for next week\'s Monday to Wednesday meals, and Wednesday and Thursday for Thursday to Sunday, until the meals are ticked on the Week page'],
+    ['payday', 'Pay day', 'On your pay day (a day of the month, or the last working day): move this month\'s money into your pots. It never shows amounts.'],
+    ['events', 'Coming up', 'The evening before an event or race, and a heads-up in race week (7 days before)'],
+    ['weigh', 'Weigh-in', 'Weekdays, if no weight is logged yet today (from Hevy or typed in the app)']
+  ];
 
   function versionPanel(){
     return `<section class="panel"><h2>App version ${pill(BUILD, '')}</h2>
@@ -117,10 +127,8 @@ export async function render(root){
       <section class="panel"><h2>Notifications</h2>${pushHtml}
         <div class="btns"><button class="btn sm" data-act="pushcheck">Check why they might not arrive</button></div>
         ${pushCheck ? `<div class="stack">${pushCheck.map((s) => `<div class="row"><span class="rt"><span class="rtitle">${s.ok ? '\u2713' : '\u2717'} ${esc(s.label)}</span>${s.detail ? `<span class="rmeta">${esc(s.detail)}</span>` : ''}</span>${pill(s.ok ? 'OK' : 'Fix', s.ok ? 'good' : 'bad')}</div>`).join('')}</div>` : ''}
-        <form data-act="times" class="stack"><label class="row"><input type="checkbox" name="morning_on" ${p.morning_on ? 'checked' : ''}><span class="rt"><span class="rtitle">Morning brief</span><span class="rmeta">Today's session, readiness, top three, tasks due, goal actions that are overdue, due today or due tomorrow, and the next event</span></span>
-          <input class="field" type="time" name="morning" value="${esc(p.morning)}" aria-label="Morning brief time"></label>
-          <label class="row"><input type="checkbox" name="evening_on" ${p.evening_on ? 'checked' : ''}><span class="rt"><span class="rtitle">Evening reminder</span><span class="rmeta">Only if the day isn't closed yet. Names goal actions still open. Sundays add the weekly review.</span></span>
-          <input class="field" type="time" name="evening" value="${esc(p.evening)}" aria-label="Evening reminder time"></label>
+        <form data-act="times" class="stack">${KINDS.map(([k, title, what]) => `<label class="row"><input type="checkbox" name="${k}_on" ${p[k + '_on'] ? 'checked' : ''}><span class="rt"><span class="rtitle">${title}</span><span class="rmeta">${esc(what)}</span></span>
+          <input class="field" type="time" name="${k}" value="${esc(p[k])}" aria-label="${title} time"></label>`).join('')}
           <div class="btns"><button class="btn">Save times</button></div></form>
         ${devices.length ? `<p class="hint">Sending to ${devices.length} device${devices.length === 1 ? '' : 's'}: ${devices.map((d) => esc(d.device || 'device')).join(', ')}. Times are UK time.</p>` : ''}</section>
     </div><div class="stack">
@@ -152,7 +160,7 @@ export async function render(root){
     async test(){ const r = await sendTestPush(); toast(r.sent ? 'Sent. It should arrive in a few seconds.' : r.error === 'no_devices' ? 'Nothing sent: no devices are saved on the server yet. Tap Fix this device.' : 'Nothing sent: the notification service did not accept it. Try Turn off, then Turn on again on this device.'); },
     async times(f){
       const v = formData(f);
-      await store.settings.save({ ...cfg, notify: { morning_on: !!v.morning_on, morning: v.morning || '07:00', evening_on: !!v.evening_on, evening: v.evening || '21:00' } });
+      await store.settings.save({ ...cfg, notify: Object.fromEntries(KINDS.flatMap(([k]) => [[`${k}_on`, !!v[`${k}_on`]], [k, v[k] || NOTIFY_DEFAULTS[k]]])) });
       toast('Saved');
       await refresh();
     },

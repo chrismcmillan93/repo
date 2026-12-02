@@ -150,6 +150,29 @@ test('the forms: what they may save', () => {
   assert.deepEqual(cleanDeposit({ amount: '£500', note: ' moved ' }), { amount: 500, note: 'moved' });
   assert.deepEqual(cleanDeposit({ amount: '-100' }), { amount: -100, note: '' }); // a minus takes money out
   assert.equal(cleanDeposit({ amount: '0' }), null); assert.equal(cleanDeposit({ amount: 'abc' }), null);
-  assert.deepEqual(cleanMoneySettings({ income: '2,400', payday: '15' }), { income: 2400, payday: 15 });
-  assert.deepEqual(cleanMoneySettings({ income: '', payday: '40' }), { income: null, payday: 1 });
+  assert.deepEqual(cleanMoneySettings({ income: '2,400', payday: '15' }), { income: 2400, payday: 15, salary: null, tax_code: null });
+  assert.deepEqual(cleanMoneySettings({ income: '', payday: '40' }), { income: null, payday: 1, salary: null, tax_code: null });
+  assert.deepEqual(cleanMoneySettings({ payday: 'last_working_day', salary: '£55,000', tax_code: ' 1257l ' }), { income: null, payday: 'last_working_day', salary: 55000, tax_code: '1257L' });
+});
+
+import { lastWorkingDay, ukBankHolidays, isWorkingDay, payDayInMonth, normPayday, paydayLabel } from '../js/money.js';
+test('last working day of the month: weekends and UK bank holidays are skipped', () => {
+  assert.equal(lastWorkingDay(2026, 11), '2026-11-30'); // a Monday
+  assert.equal(lastWorkingDay(2026, 12), '2026-12-31');
+  assert.equal(lastWorkingDay(2027, 2), '2027-02-26');   // the 28th is a Sunday
+  assert.equal(lastWorkingDay(2027, 5), '2027-05-28');   // 31 May is the spring bank holiday
+  assert.equal(lastWorkingDay(2027, 7), '2027-07-30');   // 31 Jul is a Saturday
+  assert.equal(lastWorkingDay(2028, 1), '2028-01-31');
+});
+test('UK bank holidays 2027, with Christmas on a Saturday', () => {
+  assert.deepEqual([...ukBankHolidays(2027)].sort(), ['2027-01-01', '2027-03-26', '2027-03-29', '2027-05-03', '2027-05-31', '2027-08-30', '2027-12-27', '2027-12-28']);
+  assert.equal(isWorkingDay('2027-03-26'), false); assert.equal(isWorkingDay('2027-03-25'), true);
+  assert.deepEqual([...ukBankHolidays(2026)].filter((d) => d.startsWith('2026-12')).sort(), ['2026-12-25', '2026-12-28']); // Fri 25th: Boxing Day moves to Mon 28th
+});
+test('pay day setting: a day of the month or the last working day', () => {
+  assert.equal(payDayInMonth(15, 2027, 2), '2027-02-15');
+  assert.equal(payDayInMonth('last_working_day', 2027, 5), '2027-05-28');
+  assert.equal(normPayday(31), 28); assert.equal(normPayday('x'), 1); assert.equal(normPayday('last_working_day'), 'last_working_day');
+  assert.equal(paydayLabel(1), 'the 1st'); assert.equal(paydayLabel('last_working_day'), 'the last working day of the month');
+  assert.deepEqual(payDates('2026-12-02', '2027-04-30', 'last_working_day'), ['2026-12-31', '2027-01-29', '2027-02-26', '2027-03-31', '2027-04-30']);
 });

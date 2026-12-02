@@ -13,7 +13,7 @@ import { generateVapid, sendPush } from './webpush.js';
 import { goalActionLines, goalActionsOpenTonight } from './goalbrief.js';
 import { readiness } from './readiness.js';
 import { readinessLine } from './readinessline.js';
-import { paymentLines } from './money.js';
+import { paymentLines, payDayInMonth } from './money.js';
 
 const SUBJECT = 'https://app.chris-mcmillan.co.uk/life/';
 const TZ = 'Europe/London';
@@ -50,12 +50,17 @@ const minutes = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); 
 const addDays = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const mondayOf = (iso: string) => { const d = new Date(iso + 'T12:00:00Z'); const dow = (d.getUTCDay() + 6) % 7; return addDays(iso, -dow); };
 
-type Prefs = { morning_on: boolean; morning: string; evening_on: boolean; evening: string };
+type Prefs = { morning_on: boolean; morning: string; evening_on: boolean; evening: string; prep_on: boolean; prep: string; payday_on: boolean; payday: string; events_on: boolean; events: string; weigh_on: boolean; weigh: string };
 function prefsOf(data: Record<string, unknown> | null): Prefs {
   const n = (data && (data.notify as Record<string, unknown>)) || {};
+  const t = (k: string, d: string) => (typeof n[k] === 'string' && /^\d\d:\d\d$/.test(n[k] as string) ? (n[k] as string) : d);
   return {
-    morning_on: n.morning_on !== false, morning: typeof n.morning === 'string' ? n.morning : '07:00',
-    evening_on: n.evening_on !== false, evening: typeof n.evening === 'string' ? n.evening : '21:00'
+    morning_on: n.morning_on !== false, morning: t('morning', '07:00'),
+    evening_on: n.evening_on !== false, evening: t('evening', '21:00'),
+    prep_on: n.prep_on !== false, prep: t('prep', '17:00'),         // meal prep reminders, Sunday and Wednesday / Thursday
+    payday_on: n.payday_on !== false, payday: t('payday', '08:00'),  // pay day
+    events_on: n.events_on !== false, events: t('events', '18:00'),  // the day before an event or race, and race week
+    weigh_on: n.weigh_on !== false, weigh: t('weigh', '08:30')       // no weigh-in yet today (weekdays)
   };
 }
 
@@ -110,6 +115,7 @@ async function morningBrief(userId: string, today: string, dow: string){
   lines.push(t.length ? `${t.length} task${t.length === 1 ? '' : 's'} due today` : 'Nothing due yet. Pick your top three.');
   lines.push(...goalActionLines(goalTasks.data || [], goals.data || [], today, tomorrow));
   lines.push(...paymentLines(payRows.data || [], today, 3));
+  try { const cut = await cutLine(userId, today); if (cut) lines.push(cut); } catch (err) { console.warn('cut line', (err as Error).message); }
   const next = [...(events.data || []).map((e) => ({ t: e.title, d: e.start_date })), ...(races.data || []).map((r) => ({ t: r.name, d: r.race_date }))].sort((a, b) => (a.d < b.d ? -1 : 1))[0];
   if (next) {
     const days = Math.round((Date.parse(next.d) - Date.parse(today)) / 864e5);
@@ -142,6 +148,71 @@ async function eveningReminder(userId: string, today: string, dow: string){
   return { title: 'Evening review', body: lines.join('\n'), url: dow === 'Sun' ? '#/review' : '#/today', tag: 'life-evening' };
 }
 
+// ---- the extra reminders (each sent at most once a day per device) ----
+
+// Meal prep: Sunday evening for next week's Monday to Wednesday meals, Wednesday and Thursday for Thursday to Sunday. The meals come from the
+// plan's lunch, afternoon snack and dinner on each day (three a day); it says how many of them are not yet ticked on the Week page.
+async function prepReminder(userId: string, today: string, dow: string){
+  let ws: string, from: string, days: number, label: string;
+  if (dow === 'Sun') { ws = addDays(mondayOf(today), 7); from = ws; days = 3; label = 'Monday to Wednesday (next week)'; }
+  else if (dow === 'Wed' || dow === 'Thu') { ws = mondayOf(today); from = addDays(ws, 3); days = 4; label = 'Thursday to Sunday'; }
+  else return null;
+  const { data } = await fitness().from('week_list_ticks').select('item_key').eq('user_id', userId).eq('week_start_date', ws).eq('list', 'prep').eq('is_checked', true);
+  const dates = new Set(Array.from({ length: days }, (_, i) => addDays(from, i)));
+  const ticked = (data || []).filter((r) => { const m = /^meal:(\d{4}-\d\d-\d\d):/.exec(r.item_key as string); return !!m && dates.has(m[1]); }).length;
+  const total = days * 3;
+  if (ticked >= total) return null;
+  return { title: 'Meal prep', body: `${label}: ${total - ticked} of ${total} meals still to prep. Tick them off on the Week page.`, url: '#/week', tag: 'life-prep' };
+}
+
+// Pay day (a day of the month, or the last working day): a plain nudge to move the pot money. It deliberately says nothing about amounts:
+// the function cannot read pots or deposits, only the pay day setting.
+async function paydayReminder(userId: string, today: string){
+  const { data } = await life().from('settings').select('data').eq('user_id', userId).maybeSingle();
+  const spec = data && (data.data as Record<string, any>) && (data.data as Record<string, any>).money ? (data.data as Record<string, any>).money.payday : 1;
+  const [y, m] = today.split('-').map(Number);
+  if (payDayInMonth(spec ?? 1, y, m) !== today) return null;
+  return { title: 'Pay day', body: 'Time to move this month\'s money into your pots. Tick each one off in Money when it is done.', url: '#/money', tag: 'life-payday' };
+}
+
+// The day before an event or race, and race week (a race exactly 7 days away). Events repeat yearly when marked so (birthdays, renewals).
+async function eventsHeadsUp(userId: string, today: string){
+  const tomorrow = addDays(today, 1), week = addDays(today, 7);
+  const [ev, races] = await Promise.all([
+    life().from('events').select('title, start_date, repeats_yearly').eq('user_id', userId),
+    fitness().from('races').select('name, race_date').in('race_date', [tomorrow, week])
+  ]);
+  const md = (d: string) => d.slice(5);
+  const on = (e: { start_date: string; repeats_yearly: boolean }, d: string) => e.start_date === d || (!!e.repeats_yearly && md(e.start_date) === md(d));
+  const lines: string[] = [];
+  (ev.data || []).filter((e) => on(e as any, tomorrow)).forEach((e) => lines.push(`Tomorrow: ${e.title}`));
+  (races.data || []).filter((r) => r.race_date === tomorrow).forEach((r) => lines.push(`Race tomorrow: ${r.name}. Fuel and kit tonight.`));
+  (races.data || []).filter((r) => r.race_date === week).forEach((r) => lines.push(`Race week: ${r.name} is in 7 days.`));
+  if (!lines.length) return null;
+  return { title: 'Coming up', body: lines.join('\n'), url: '#/events', tag: 'life-events' };
+}
+
+// Weekdays only, and only when no weight has been logged for today (Hevy, or typed in the app).
+async function weighReminder(userId: string, today: string, dow: string){
+  if (dow === 'Sat' || dow === 'Sun') return null;
+  const { data } = await fitness().from('daily_logs').select('weight_kg').eq('user_id', userId).eq('log_date', today).not('weight_kg', 'is', null).limit(1);
+  if ((data || []).length) return null;
+  return { title: 'Weigh-in', body: 'No weigh-in logged yet today. Morning, before food, after the toilet.', url: '#/today', tag: 'life-weigh' };
+}
+
+// The cut phase (nutrition plan v5) ends when the weekly average reaches its target weight: say so in the morning brief, once there are
+// three weigh-ins in the last seven days to call an average.
+async function cutLine(userId: string, today: string){
+  const { data: plan } = await fitness().from('nutrition_plans').select('start_date, end_date, rules').eq('plan_version', 'v5').maybeSingle();
+  if (!plan || today < plan.start_date || today > plan.end_date) return null;
+  const target = Number((plan.rules as Record<string, unknown> | null)?.ends_when_weekly_avg_kg_at_or_below);
+  if (!target) return null;
+  const { data: logs } = await fitness().from('daily_logs').select('weight_kg').eq('user_id', userId).gte('log_date', addDays(today, -6)).lte('log_date', today).not('weight_kg', 'is', null);
+  if (!logs || logs.length < 3) return null;
+  const avg = logs.reduce((t, l) => t + Number(l.weight_kg), 0) / logs.length;
+  return avg <= target ? `Cut target reached: your weekly average is ${avg.toFixed(1)} kg, at or under ${target} kg. Time to end the cut and go back to the base plan.` : null;
+}
+
 async function deliver(subs: Record<string, unknown>[], payload: Record<string, unknown>, vapid: unknown){
   let sent = 0;
   for (const s of subs) {
@@ -171,20 +242,24 @@ async function tick(vapid: unknown){
     const p = prefsOf(set ? set.data : null);
     // Due once a day, from the chosen time until 3 hours after (so a late cron run still sends, a very late one doesn't).
     const due = (on: boolean, at: string) => on && now >= minutes(at) && now < minutes(at) + 180;
-    if (due(p.morning_on, p.morning)) {
-      const pending = list.filter((s) => s.last_morning_on !== date);
-      if (pending.length) {
-        sent += await deliver(pending, await morningBrief(userId, date, dow), vapid);
-        await life().from('push_subscriptions').update({ last_morning_on: date }).in('id', pending.map((s) => s.id));
-      }
-    }
-    if (due(p.evening_on, p.evening)) {
-      const pending = list.filter((s) => s.last_evening_on !== date);
-      if (pending.length) {
-        const msg = await eveningReminder(userId, date, dow);
+    // Each kind: when it is due, which "last sent" column stops a repeat, and how to build it (null = nothing to say today).
+    const kinds: { on: boolean; at: string; col: string; build: () => Promise<Record<string, unknown> | null> }[] = [
+      { on: p.morning_on, at: p.morning, col: 'last_morning_on', build: () => morningBrief(userId, date, dow) },
+      { on: p.evening_on, at: p.evening, col: 'last_evening_on', build: () => eveningReminder(userId, date, dow) },
+      { on: p.prep_on, at: p.prep, col: 'last_prep_on', build: () => prepReminder(userId, date, dow) },
+      { on: p.payday_on, at: p.payday, col: 'last_payday_on', build: () => paydayReminder(userId, date) },
+      { on: p.events_on, at: p.events, col: 'last_events_on', build: () => eventsHeadsUp(userId, date) },
+      { on: p.weigh_on, at: p.weigh, col: 'last_weigh_on', build: () => weighReminder(userId, date, dow) }
+    ];
+    for (const k of kinds) {
+      if (!due(k.on, k.at)) continue;
+      const pending = list.filter((s) => s[k.col] !== date);
+      if (!pending.length) continue;
+      try {
+        const msg = await k.build();
         if (msg) sent += await deliver(pending, msg, vapid);
-        await life().from('push_subscriptions').update({ last_evening_on: date }).in('id', pending.map((s) => s.id));
-      }
+      } catch (err) { console.warn(k.col, (err as Error).message); }
+      await life().from('push_subscriptions').update({ [k.col]: date }).in('id', pending.map((s) => s.id));
     }
   }
   return { sent };

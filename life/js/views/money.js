@@ -6,9 +6,16 @@ import * as store from '../store.js';
 import { esc, pill, wire, formData, empty, options, bar } from '../ui.js';
 import { todayStr, formatDateShort, toast } from '../fit/utils.js';
 import { addDays, rollDue, regularMonthly, dueSoon, potBalance, movedThisMonth, potPlan, transferChecklist, leftOver, ordinal, gbp, shortDate,
-  cleanPot, cleanPayment, cleanDeposit, cleanMoneySettings, CADENCE_LABEL } from '../money.js';
+  cleanPot, cleanPayment, cleanDeposit, cleanMoneySettings, CADENCE_LABEL, payDayInMonth, paydayLabel, normPayday, LWD } from '../money.js';
+import { takeHome, TAX_YEAR } from '../pay.js';
 
 const gbp0 = (n) => gbp(Math.round(n));
+
+// Monthly take-home: worked out from a salary and tax code when both are set (pay.js), otherwise the income typed by hand.
+export function effectiveIncome(settings){
+  const t = settings.salary ? takeHome({ salary: settings.salary, taxCode: settings.tax_code }) : null;
+  return t ? t.monthly.net : settings.income;
+}
 
 // What Today needs: the pots, deposits, payments and your money settings. Soft-failing, so Money can never break Today.
 export async function loadMoneySummary(){
@@ -23,7 +30,7 @@ export function moneyNudges(d, today){
   const soon = dueSoon(d.payments, today, 3);
   if (soon.length) out.push(`Going out soon: ${soon.slice(0, 3).map((p) => `${p.title} ${gbp(p.amount)} (${p.due === today ? 'today' : p.due === addDays(today, 1) ? 'tomorrow' : shortDate(p.due)})`).join(', ')}${soon.length > 3 ? `, +${soon.length - 3} more` : ''}.`);
   const cl = transferChecklist(d.pots, d.deposits, today, d.settings.payday);
-  if (Number(today.slice(8, 10)) >= d.settings.payday && cl.toMove > 0) { const n = cl.items.filter((i) => !i.done).length; out.push(`Pot money to move: ${gbp(cl.toMove)} across ${n} pot${n === 1 ? '' : 's'}.`); }
+  if (today >= payDayInMonth(d.settings.payday, Number(today.slice(0, 4)), Number(today.slice(5, 7))) && cl.toMove > 0) { const n = cl.items.filter((i) => !i.done).length; out.push(`Pot money to move: ${gbp(cl.toMove)} across ${n} pot${n === 1 ? '' : 's'}.`); }
   return out;
 }
 
@@ -50,13 +57,13 @@ export async function render(root, params){
 
   // ---------- Overview ----------
   function overview(){
-    const regular = regularMonthly(payments), cl = transferChecklist(pots, deposits, today, settings.payday), left = leftOver(settings.income, regular, cl.total);
+    const regular = regularMonthly(payments), cl = transferChecklist(pots, deposits, today, settings.payday), left = leftOver(effectiveIncome(settings), regular, cl.total);
     const month = new Date(`${today}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
     const soon = dueSoon(payments, today, 14);
-    return `<section class="panel"><h2>${month} <small>Pay day is the ${ordinal(settings.payday)}</small></h2>
+    return `<section class="panel"><h2>${month} <small>Pay day is ${paydayLabel(settings.payday)}</small></h2>
         <div class="stats"><div><b class="big">${gbp0(regular)}</b><span>regular payments</span></div><div><b class="big">${gbp0(cl.total)}</b><span>to move into pots</span></div>
-          ${left != null ? `<div><b class="big">${gbp0(left)}</b><span>left of your ${gbp0(settings.income)}</span></div>` : ''}</div>
-        <p class="hint">${left != null ? 'Left = your monthly income minus regular payments minus pot transfers. ' : 'Set your monthly income below to see what is left after those. '}Nothing here reads your bank, so it is only as good as the numbers you keep up to date.</p></section>
+          ${left != null ? `<div><b class="big">${gbp0(left)}</b><span>left of your ${gbp0(effectiveIncome(settings))}</span></div>` : ''}</div>
+        <p class="hint">${left != null ? 'Left = your monthly take-home minus regular payments minus pot transfers. ' : 'Add your salary and tax code below (or a monthly income) to see what is left after those. '}Nothing here reads your bank, so it is only as good as the numbers you keep up to date.</p></section>
       <section class="panel"><h2>Move this month's pot money <small>${cl.items.length ? `${gbp(cl.toMove)} still to move` : ''}</small></h2>
         ${cl.items.length ? cl.items.map((i) => `<div class="row"><span class="rt"><span class="rtitle">${esc(i.pot.name)}</span><span class="rmeta">${pill(i.pot.kind === 'saving' ? 'Savings goal' : 'Upcoming bill', i.pot.kind === 'saving' ? 'goal' : '')}${i.moved > 0 && !i.done ? `<span>${gbp(i.moved)} moved so far</span>` : ''}</span></span>
           ${i.done ? '<button class="btn sm" disabled>Moved ✓</button>' : `<button class="btn sm" data-act="moved" data-id="${i.pot.id}">Moved ${gbp(i.amount)}</button>`}</div>`).join('') : empty('No pots to fill yet. Add one under Pots.')}
@@ -65,10 +72,26 @@ export async function render(root, params){
         ${soon.length ? soon.map((p) => `<div class="row"><span class="rt"><span class="rtitle">${esc(p.title)}</span><span class="rmeta"><span>${formatDateShort(p.due)}</span></span></span><span class="right">${gbp(p.amount)}</span></div>`).join('') : empty('Nothing due in the next two weeks.')}</section>
       <section class="panel"><h2>Pots <small>Where each one stands</small></h2>
         ${pots.length ? pots.map((p) => { const pl = planOf(p); return `<div class="row"><span class="rt"><span class="rtitle">${esc(p.name)}</span><span class="rmeta"><span>${gbp(pl.balance)} of ${gbp(pl.target)}</span>${statusPill(pl)}</span>${bar(Math.min(100, Math.round(100 * pl.balance / pl.target)), null, 'good')}</span></div>`; }).join('') : empty('No pots yet.')}</section>
-      <section class="panel"><h2>Money settings</h2>
-        <form class="add wrapf" data-act="msettings"><label class="lab">Monthly income (£, optional)<input class="field" style="width:9em" name="income" inputmode="decimal" value="${settings.income ?? ''}" placeholder="e.g. 2400"></label>
-          <label class="lab">Pay day (1 to 28)<input class="field" style="width:6em" name="payday" type="number" min="1" max="28" value="${settings.payday}"></label><button class="btn">Save</button></form>
-        <p class="hint">Pay day is the day you move money into pots. Your income is only used to work out what is left; leave it blank to hide that.</p></section>`;
+      <section class="panel"><h2>Pay day and take-home</h2>
+        <form class="stack" data-act="msettings"><div class="wrapf">
+          <label class="lab">Pay day<select class="field" name="payday">${options([[LWD, 'Last working day of the month'], ...Array.from({ length: 28 }, (_, i) => [String(i + 1), `The ${ordinal(i + 1)}`])], String(normPayday(settings.payday)))}</select></label></div>
+          <div class="wrapf"><label class="lab">Salary (£ a year, before tax)<input class="field" style="width:10em" name="salary" inputmode="decimal" value="${settings.salary ?? ''}" placeholder="e.g. 55000"></label>
+          <label class="lab">Tax code<input class="field" style="width:7em" name="tax_code" maxlength="8" value="${esc(settings.tax_code || '')}" placeholder="1257L"></label></div>
+          <label class="lab">Or a monthly income instead (£, optional)<input class="field" style="width:10em" name="income" inputmode="decimal" value="${settings.income ?? ''}" placeholder="used only if there is no salary"></label>
+          <div class="btns"><button class="btn pri">Save</button></div></form>
+        ${takeHomeHtml()}
+        <p class="hint">Pay day is the day you move money into pots${settings.payday === LWD ? `; the last working day skips weekends and UK bank holidays (this month: ${shortDate(payDayInMonth(LWD, Number(today.slice(0, 4)), Number(today.slice(5, 7))))})` : ''}. Pay-day reminders go out as a notification that day.</p></section>`;
+  }
+
+  // What the salary and tax code work out to, month by month and for the year.
+  function takeHomeHtml(){
+    if (!settings.salary) return '';
+    const t = takeHome({ salary: settings.salary, taxCode: settings.tax_code });
+    if (!t) return `<p class="hint">I could not read that tax code. Use something like 1257L, 1100M, BR, D0 or K475.</p>`;
+    const row = (l, m, a) => `<div class="row"><span class="rt"><span class="rtitle">${l}</span></span><span class="right">${gbp(m)} <span class="hint">${gbp(a)} a year</span></span></div>`;
+    return `<div class="stack">${row('Gross pay', t.monthly.gross, t.annual.gross)}${row('Income tax', -t.monthly.tax, -t.annual.tax)}${row('National Insurance', -t.monthly.ni, -t.annual.ni)}
+      <div class="row"><span class="rt"><span class="rtitle"><b>Take-home a month</b></span></span><span class="right"><b>${gbp(t.monthly.net)}</b></span></div>
+      ${t.notes.map((n) => `<p class="hint">${esc(n)}</p>`).join('')}</div>`;
   }
 
   // ---------- Pots ----------
