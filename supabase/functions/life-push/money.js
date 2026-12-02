@@ -5,6 +5,7 @@
 // Nothing here reads a bank. A pot is money you put aside: a savings goal (the USA trip) or an upcoming bill (the MOT).
 // You move the money in your banking app and tap "Moved" to record it. Dates are plain 'YYYY-MM-DD' strings.
 export const PAYDAY_DEFAULT = 1;
+export const LWD = 'last_working_day'; // pay day setting: a day of the month (1-28), or the last working day of the month
 export const CADENCES = ['weekly', 'monthly', 'yearly', 'one_off'];
 export const CADENCE_LABEL = { weekly: 'Every week', monthly: 'Every month', yearly: 'Every year', one_off: 'One-off' };
 
@@ -25,6 +26,44 @@ export function addMonths(s, n, day){
 }
 
 export const validDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !Number.isNaN(Date.parse(`${s}T12:00:00Z`));
+
+// ---- pay day ----
+// UK (England and Wales) bank holidays, so "last working day of the month" lands on a day banks are open: New Year's Day, Good Friday,
+// Easter Monday, early May and spring bank holidays, the summer bank holiday, Christmas Day and Boxing Day (with their substitute days).
+const dow = (s) => new Date(`${s}T12:00:00Z`).getUTCDay(); // 0 = Sunday
+function easter(y){ // Easter Sunday (the anonymous Gregorian algorithm)
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return iso(y, month, day);
+}
+const mondayOnOrBefore = (s) => addDays(s, -((dow(s) + 6) % 7));
+const mondayOnOrAfter = (s) => addDays(s, (8 - dow(s)) % 7);
+export function ukBankHolidays(y){
+  const out = new Set(), jan1 = iso(y, 1, 1);
+  out.add(dow(jan1) === 6 ? addDays(jan1, 2) : dow(jan1) === 0 ? addDays(jan1, 1) : jan1);
+  const e = easter(y); out.add(addDays(e, -2)); out.add(addDays(e, 1));
+  out.add(mondayOnOrAfter(iso(y, 5, 1)));                    // early May: the first Monday of May
+  out.add(mondayOnOrBefore(iso(y, 5, dim(y, 5))));           // spring: the last Monday of May
+  out.add(mondayOnOrBefore(iso(y, 8, dim(y, 8))));           // summer: the last Monday of August
+  const x = dow(iso(y, 12, 25));
+  if (x === 6) { out.add(iso(y, 12, 27)); out.add(iso(y, 12, 28)); }       // Sat 25th: Mon 27th and Tue 28th
+  else if (x === 0) { out.add(iso(y, 12, 26)); out.add(iso(y, 12, 27)); }  // Sun 25th: Mon 26th and Tue 27th
+  else if (x === 5) { out.add(iso(y, 12, 25)); out.add(iso(y, 12, 28)); }  // Fri 25th: Mon 28th for Boxing Day
+  else { out.add(iso(y, 12, 25)); out.add(iso(y, 12, 26)); }
+  return out;
+}
+export const isWorkingDay = (s) => dow(s) >= 1 && dow(s) <= 5 && !ukBankHolidays(Number(String(s).slice(0, 4))).has(s);
+export function lastWorkingDay(y, m){
+  let d = iso(y, m, dim(y, m));
+  for (let guard = 0; guard < 10 && !isWorkingDay(d); guard++) d = addDays(d, -1);
+  return d;
+}
+// The setting as stored: a number 1-28, or LWD.
+export const normPayday = (v) => { if (v === LWD || v === 'lwd') return LWD; const n = Math.round(Number(v)); return n >= 1 ? Math.min(28, n) : PAYDAY_DEFAULT; };
+// The pay day in a given month (m is 1-12) as 'YYYY-MM-DD'.
+export const payDayInMonth = (v, y, m) => (normPayday(v) === LWD ? lastWorkingDay(y, m) : iso(y, m, normPayday(v)));
+export const paydayLabel = (v) => (normPayday(v) === LWD ? 'the last working day of the month' : `the ${ordinal(normPayday(v))}`);
 
 // The next time a payment falls due, on or after `today`. Weekly, monthly and yearly roll forward from the saved date (so the
 // saved date never needs editing); a one-off stays on its date, even if that is past (the caller decides what past means).
@@ -72,16 +111,15 @@ export function paymentLines(payments, today, n = 3, perLine = 3){
   return [`Going out: ${list.slice(0, perLine).map((p) => `${clip(p.title, 30)} ${gbp(p.amount)} (${when(p.due)})`).join(', ')}${more}`];
 }
 
-// The pay days (the `payday`th of each month, 1-28) from `from` to `to`, both inclusive.
+// The pay days (the chosen day of each month, or its last working day) from `from` to `to`, both inclusive.
 export function payDates(from, to, payday = PAYDAY_DEFAULT){
-  const pd = Math.max(1, Math.min(28, Math.round(Number(payday)) || PAYDAY_DEFAULT));
   const out = [];
   if (!validDate(from) || !validDate(to) || to < from) return out;
   let [y, m] = parts(from);
   for (let guard = 0; guard < 1200; guard++) {
-    const d = iso(y, m, pd);
-    if (d > to) break;
-    if (d >= from) out.push(d);
+    const d = payDayInMonth(payday, y, m);
+    if (d > to && iso(y, m, 1) > to) break;
+    if (d >= from && d <= to) out.push(d);
     m += 1; if (m > 12) { m = 1; y += 1; }
   }
   return out;
@@ -101,7 +139,7 @@ export const movedThisMonth = (deposits, potId, today) => r2((deposits || []).fi
 export function potPlan(pot, balance, today, payday = PAYDAY_DEFAULT, moved){
   const target = Number(pot.target), bal = r2(balance), needed = Math.max(0, r2(target - bal));
   const hasDate = validDate(pot.target_date);
-  const pd = Math.max(1, Math.min(28, Math.round(Number(payday)) || PAYDAY_DEFAULT)), thisPay = `${today.slice(0, 7)}-${pad(pd)}`;
+  const [ty, tm] = parts(today), thisPay = payDayInMonth(payday, ty, tm);
   const owed = hasDate && moved != null && !(moved > 0) && thisPay < today && pot.target_date >= thisPay ? 1 : 0;
   const left = hasDate ? payDates(today, pot.target_date, payday).length + owed : 0;
   const set = pot.monthly_amount != null && pot.monthly_amount !== '' ? Number(pot.monthly_amount) : null;
@@ -148,7 +186,9 @@ export function cleanDeposit({ amount, note }){
   return { amount: a, note: String(note || '').trim().slice(0, 120) };
 }
 
-export function cleanMoneySettings({ income, payday }){
-  const inc = money(income), pd = Math.round(Number(payday));
-  return { income: income === '' || income == null || !(inc >= 0) ? null : inc, payday: pd >= 1 && pd <= 28 ? pd : PAYDAY_DEFAULT };
+// income: optional monthly take-home typed by hand; salary + tax_code: an annual gross salary and a tax code, from which the app works out
+// take-home (pay.js, in the app only); payday: 1-28 or LWD.
+export function cleanMoneySettings({ income, payday, salary, tax_code }){
+  const inc = money(income), sal = money(salary), code = String(tax_code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  return { income: income === '' || income == null || !(inc >= 0) ? null : inc, payday: (v => (v === LWD || v === 'lwd' ? LWD : Number(v) >= 1 && Number(v) <= 28 ? Math.round(Number(v)) : PAYDAY_DEFAULT))(payday), salary: salary === '' || salary == null || !(sal > 0) ? null : sal, tax_code: code || null };
 }
