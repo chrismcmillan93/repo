@@ -679,6 +679,14 @@ A second nutrition plan, **`v5` "aggressive cut"** (source: `supabase/seed/fitne
 - First live check: the 3.2 mile run on 1 Dec against the planned 3 mile easy run ticked. The new rule has not yet been seen turning a real short run away.
 - `sw.js` `VERSION` is `v47`, `BUILD` `2026-12-02b`.
 
+## Cut plan updated: mince 200 g (2026-12-03), and the checkpoint comparison
+
+- The cut plan (v5) file was updated: **every 5% beef mince serving is 200 g cooked** (lunch and dinner, every day type). Day totals: lift 1949 kcal / 197.5 g protein, run 2138 / 203.0, long run 3095 / 215.6, rest 1829 / 188.8; weekly average about 2150. Source `supabase/seed/fitness/data/edale-50km-nutrition-cut-plan-v5.json` (replaced); data-only migration `20261203090000_fitness_nutrition_cut_plan_v5_mince_200g.sql` rewrites the existing v5 plan, four day types and phase (no table or column change; protein floor 180 and aim 190 from "180-190 minimum"; planned deficit 780 = 2930 - 2150). **Apply it with `apply_migration` once approved** (the app code works with the old or new rows).
+- **A fixed plan shows its stored totals exactly** (`buildDay`: meal and day totals come from the plan's own `totals`, never added up again; every other plan still adds up its items). They agree with the item sums for this file.
+- **Weekly-average checkpoints against your weight** (`checkpointFor()` in `nutplan.js`, tested): the Diet tab's cut view says "Checkpoint from Mon 14 Dec: 98.5 kg (weekly average). Your weekly average is 99.0 kg. You are 0.5 kg above it. Next: 97.7 kg from Mon 21 Dec." `rules.weight_checkpoints` accepts numbers, "about 99.3 (...)" text and date ranges. `food_rules`, `guardrails`, `fixed_rules` and the change log are shown as reference notes in the same view (unchanged).
+- Why a Hevy session wasn't ticked (2026-12-03): the Full Body #2 workout was **created in Hevy at 06:03 on 3 Dec** (back-dated to start on 2 Dec), so no earlier sync could have seen it; the 06:19 sync pulled it and ticked it (autotick row for 2 Dec). Late-logged workouts tick on the next half-hourly sync.
+- `sw.js` `VERSION` is `v48`, `BUILD` `2026-12-03a`.
+
 ## Not built yet
 
 (The day swap is on both Today and Health → Day: `fit/day.js` shows it in compact and full mode.)

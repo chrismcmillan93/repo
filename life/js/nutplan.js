@@ -39,3 +39,18 @@ export function cutStatus(nut, today, avgKg){
   if (targetKg && avgKg != null && Number(avgKg) <= targetKg) return { ...out, state: 'reached' };
   return { ...out, state: 'active' };
 }
+
+// The cut's weekly-average Monday checkpoints (rules.weight_checkpoints): keys are 'YYYY-MM-DD' or 'YYYY-MM-DD to YYYY-MM-DD', values a number or
+// text such as "about 99.3 (baseline after water drop)". -> { current, next } where each is { date, kg, approx } (current = the latest checkpoint
+// on or before `today`, next = the first after it); either can be null.
+export function checkpoints(cp){
+  return Object.entries(cp || {}).map(([k, v]) => {
+    const date = String(k).slice(0, 10), m = String(v).match(/\d+(?:\.\d+)?/);
+    return m ? { date, kg: Number(m[0]), approx: typeof v === 'string' && /about|approx/i.test(v) } : null;
+  }).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
+}
+export function checkpointFor(cp, today){
+  const list = checkpoints(cp);
+  const past = list.filter((c) => c.date <= today);
+  return { current: past.length ? past[past.length - 1] : null, next: list.find((c) => c.date > today) || null };
+}

@@ -21,8 +21,8 @@
 import { db } from './db.js';
 import { state } from './state.js';
 import { addDays, todayStr, isoDow, round1 } from './utils.js';
-import { planFor, keyFor, cutStatus } from '../nutplan.js';
-export { planFor, keyFor, cutStatus };
+import { planFor, keyFor, cutStatus, checkpointFor } from '../nutplan.js';
+export { planFor, keyFor, cutStatus, checkpointFor };
 
 const ADJUST_KEY = 'fit-adjust-weight';
 const DOW_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -186,15 +186,18 @@ export function buildDay(nut, opts){
           kcal: Math.round(chicken.kcal * r), protein_g: round1(chicken.protein_g * r), carbs_g: round1(chicken.carbs_g * r), fat_g: round1(chicken.fat_g * r) });
       }
     }
-    const t = sumMeal(items);
+    // A fixed plan (the cut) shows the totals exactly as written in the plan, never recalculated; every other plan adds up its own items.
+    const stored = ctx.fixed && dt.meals[mi] && dt.meals[mi].totals;
+    const t = stored ? { kcal: Number(stored.kcal), protein_g: Number(stored.protein_g), fat_g: Number(stored.fat_g), carbs_g: Number(stored.carbs_g) } : sumMeal(items);
     return { slot_order: mi + 1, time_label: m.time, name: m.meal, kcal: t.kcal, protein_g: t.protein_g, carbs_g: t.carbs_g, fat_g: t.fat_g, foods };
   });
-  const totals = {
+  const computed = {
     kcal: meals.reduce((s, m) => s + m.kcal, 0),
     protein_g: round1(meals.reduce((s, m) => s + m.protein_g, 0)),
-    carbs_g: round1(meals.reduce((s, m) => s + m.carbs_g, 0)),
-    fat_g: round1(meals.reduce((s, m) => s + m.fat_g, 0))
+    fat_g: round1(meals.reduce((s, m) => s + m.fat_g, 0)),
+    carbs_g: round1(meals.reduce((s, m) => s + m.carbs_g, 0))
   };
+  const totals = ctx.fixed && dt.totals ? { kcal: Number(dt.totals.kcal), protein_g: Number(dt.totals.protein_g), fat_g: Number(dt.totals.fat_g), carbs_g: Number(dt.totals.carbs_g) } : computed;
   return { key, label: dt.label, appliesTo: dt.applies_to, meals, totals, baseKcal, k, factor, deficit, weight, usedWeight, miles, longRunDelta, enabled, fixed: ctx.fixed, version: ctx.version, overrideWhy: ctx.why, proteinFloor: Number(plan.protein_floor_g) };
 }
 

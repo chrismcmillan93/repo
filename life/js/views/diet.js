@@ -3,7 +3,7 @@
 // weekday is which type, and the plan's own rules. Read-only: ticking meals eaten is on Today and Health -> Day.
 import { esc, wire, empty } from '../ui.js';
 import { todayStr, formatDateShort, addDays } from '../fit/utils.js';
-import { loadNutrition, inNutritionPlan, buildDay, effectiveWeight, describeScaling, adjustEnabled, dayTotalsLine, planFor, keyFor, cutStatus } from '../fit/nutrition.js';
+import { loadNutrition, inNutritionPlan, buildDay, effectiveWeight, describeScaling, adjustEnabled, dayTotalsLine, planFor, keyFor, cutStatus, checkpointFor } from '../fit/nutrition.js';
 import { userId } from '../store.js';
 
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -84,12 +84,22 @@ export async function renderDiet(body){
   const built = Object.fromEntries(plans.map(([id]) => [id, build(id)]));
   const todayKey = (id) => { const ctx = planFor(nut, today); return ctx.version === id && inNutritionPlan(nut, today) ? keyFor(nut, today) : null; };
 
+  // This week's checkpoint (weekly average, Mondays) against your weekly average so far.
+  const checkpointLine = () => {
+    const { current, next } = checkpointFor((nut.cut.plan.rules || {}).weight_checkpoints, today);
+    if (!current) return '';
+    const avgNow = weightInfo.weight;
+    const gap = avgNow == null ? null : Math.round((avgNow - current.kg) * 10) / 10;
+    const verdict = gap == null ? 'No weigh-ins this week yet.' : gap <= 0 ? `You are ${Math.abs(gap)} kg under it.` : `You are ${gap} kg above it.`;
+    return `<p class="hint"><b>Checkpoint from ${formatDateShort(current.date)}: ${current.approx ? 'about ' : ''}${current.kg} kg</b> (weekly average). ${avgNow != null ? `Your weekly average is ${avgNow} kg. ` : ''}${verdict}${next ? ` Next: ${next.approx ? 'about ' : ''}${next.kg} kg from ${formatDateShort(next.date)}.` : ''}</p>`;
+  };
+
   const statusLine = () => {
     if (!nut.cut) return '';
     const fmt = formatDateShort;
     const avg = weightInfo.weight != null ? ` Your weekly average is ${weightInfo.weight} kg.` : '';
     if (status.state === 'before') return `<p class="hint"><b>The cut starts ${fmt(status.startsOn)}.</b> Until then the base plan (v4) applies.${avg} It runs until the weekly average reaches ${status.targetKg} kg or ${fmt(status.endsOn)}, whichever comes first.</p>`;
-    if (status.state === 'active') return `<p class="hint"><b>The cut is on</b> (since ${fmt(status.startsOn)}, until ${status.targetKg} kg or ${fmt(status.endsOn)}).${avg}</p>`;
+    if (status.state === 'active') return `<p class="hint"><b>The cut is on</b> (since ${fmt(status.startsOn)}, until ${status.targetKg} kg or ${fmt(status.endsOn)}).${avg}</p>${checkpointLine()}`;
     if (status.state === 'reached') return `<p class="hint"><b>You are at or under ${status.targetKg} kg.</b> Time to go back to the base plan (v4).${avg}</p>`;
     return `<p class="hint">The cut phase has ended (${fmt(status.endsOn)}). The base plan (v4) applies.</p>`;
   };

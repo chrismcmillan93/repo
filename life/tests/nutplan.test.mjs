@@ -41,3 +41,18 @@ test('cutStatus: before, active, reached at 94 kg, ended', () => {
   assert.equal(cutStatus(v4, '2026-12-14', 96).state, 'none');
   assert.equal(dowName('2026-12-13'), 'Sun');
 });
+
+import { checkpoints, checkpointFor } from '../js/nutplan.js';
+const CP = { '2026-12-07': 'about 99.3 (baseline after water drop)', '2026-12-14': 98.5, '2026-12-21': 97.7, '2027-01-18': 94.5, '2027-01-25 to 2027-02-01': 'about 94' };
+test('checkpoints: numbers, "about" text and date ranges are read; the current and next one are found', () => {
+  assert.deepEqual(checkpoints(CP)[0], { date: '2026-12-07', kg: 99.3, approx: true });
+  assert.deepEqual(checkpoints(CP)[1], { date: '2026-12-14', kg: 98.5, approx: false });
+  assert.equal(checkpoints(CP).at(-1).date, '2027-01-25');
+  const a = checkpointFor(CP, '2026-12-16');
+  assert.deepEqual([a.current.date, a.current.kg, a.next.date], ['2026-12-14', 98.5, '2026-12-21']);
+  const b = checkpointFor(CP, '2026-12-01');
+  assert.equal(b.current, null); assert.equal(b.next.date, '2026-12-07');
+  const c = checkpointFor(CP, '2027-02-10');
+  assert.equal(c.current.kg, 94); assert.equal(c.next, null);
+  assert.deepEqual(checkpoints(null), []);
+});
