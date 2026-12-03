@@ -11,7 +11,8 @@ import { userId } from '../store.js';
 import { sourcesFor, swapDays, resetWeek, dayOptionsHtml } from './daySwap.js';
 import { startOfWeek, endOfWeek, dateRange, formatDayLabel } from './utils.js';
 import { bar, wire, options } from '../ui.js';
-import { garmin, dayHtml as garminDayHtml } from './garmin.js';
+import { garmin, dayHtml as garminDayHtml, distance as garminDistance } from './garmin.js';
+import { runCheck } from '../runmatch.js';
 
 let templatesCache = null;
 export async function liftTemplates(){
@@ -82,6 +83,27 @@ function hevyHtml(c, sessions){
   if (f.kind === 'matched') return `<p class="hint">${q(f.title)} is in Hevy. It ticks the session on the next sync (every half hour).</p>`;
   if (f.kind === 'nomatch') return `<p class="hint">Hevy has ${q(f.title)} today, which doesn't match the planned ${q(f.planned)}, so I haven't ticked it. Tick it yourself if it counts.</p>`;
   return `<p class="hint"><b>You lifted today</b> (${q(f.title)} in Hevy) but today isn't a lift day in the plan. If it should count, use "Swap with another day this week" below; it ticks on the next sync once the day matches.</p>`;
+}
+
+// What Garmin's running shows for the day against the plan (same rule as the sync that ticks the run, see runmatch.js): a run that covers the
+// planned distance ticks the session by itself; a short one, or a run on a day with no run planned, is only flagged, actual against planned.
+function garminFlag(c, sessions){
+  if (!c.garmin.acts.length) return null;
+  const sess = sessions.find((s) => ['run', 'race', 'hike_or_run', 'walk'].includes(s.session_type)) || sessions[0] || null;
+  const km = sess && sess.plan_day && sess.plan_day.distance_km != null ? Number(sess.plan_day.distance_km) : null;
+  const r = runCheck({ planType: sess ? sess.session_type : null, plannedKm: km, acts: c.garmin.acts });
+  return r ? { ...r, ticked: c.garmin.ticked != null && !!c.checks['session:run'], planned: sess && sess.plan_day ? sess.title : '' } : null;
+}
+
+function garminFlagHtml(c, sessions){
+  const f = garminFlag(c, sessions);
+  if (!f) return '';
+  const ran = f.actualM ? garminDistance(f.actualM) : 'a workout';
+  const plan = f.plannedKm ? `${garminDistance(f.plannedKm * 1000)}` : '';
+  if (f.state === 'offplan') return `<p class="hint"><b>You ran today</b>: ${esc(ran)} in Garmin, but today isn't a run day in the plan. If it should count, use "Swap with another day this week" below; it ticks on the next sync once the day matches.</p>`;
+  if (f.state === 'short') return `<p class="hint">Garmin has ${esc(ran)} of running today, against ${esc(plan)} planned (${Math.round(f.ratio * 100)}%), so I haven't ticked it. Tick it yourself if it counts.</p>`;
+  if (f.ticked) return `<p class="hint"><span class="pill good">Ticked from Garmin</span> ${esc(ran)}${plan ? ` against ${esc(plan)} planned${f.over ? ' (more than planned)' : ''}` : ''}.</p>`;
+  return `<p class="hint">Garmin has ${esc(ran)}${plan ? ` against ${esc(plan)} planned` : ''}. It ticks the session on the next sync (every half hour).</p>`;
 }
 
 function sessionHtml(s, c, compact){
@@ -167,7 +189,7 @@ function swapHtml(c, date){
   if (!c.swap || !c.swap.dates.includes(date)) return '';
   const sources = sourcesFor(c.swap.dates, c.swap.swaps);
   const from = sources[date] !== date ? sources[date] : null;
-  const flagged = (() => { const f = hevyFlag(c, c.bundle.sessions || []); return !!f && f.kind === 'offplan'; })();
+  const flagged = (() => { const f = hevyFlag(c, c.bundle.sessions || []), g = garminFlag(c, c.bundle.sessions || []); return (!!f && f.kind === 'offplan') || (!!g && g.state === 'offplan'); })();
   return `<details class="drop" data-k="swap" ${from || flagged ? 'open' : ''}><summary>Swap with another day this week${from ? ' (swapped)' : ''}</summary>
     ${from ? `<p class="hint">Showing ${esc(formatDayLabel(from))}'s planned session.</p>` : '<p class="hint">Trade today\'s planned session with another day in the same week. The plan itself never changes.</p>'}
     <div class="wrapf"><select class="field" id="swapWith" aria-label="Swap with">${dayOptionsHtml(c.swap.dates, sources, c.swap.planByDate, { exclude: date })}</select>
@@ -192,6 +214,7 @@ function html(c, opts){
     ${pw ? `<p class="hint">Week ${pw.week_number} of ${pw.total_weeks} · ${esc(pw.phase)} · ${esc(pw.load)} load${!opts.compact && pw.notes ? ` · ${esc(pw.notes)}` : ''}</p>` : ''}
     ${sessions.length ? sessions.map((s) => sessionHtml(s, c, opts.compact)).join('') : '<p class="hint">Nothing is planned for this day.</p>'}
     ${hevyHtml(c, sessions)}
+    ${garminFlagHtml(c, sessions)}
     ${garminHtml(c, sessions, opts.compact)}
     ${pickerHtml(c, hasPlanned)}
     ${mealsHtml(c, opts.compact)}

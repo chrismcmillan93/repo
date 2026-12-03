@@ -15,7 +15,7 @@
 // Each run:
 //   1. Re-reads the last few days (Garmin revises recent days after a late watch
 //      sync), removing activities deleted in Garmin.
-//   2. Ticks the day's run session when a run was recorded (never before
+//   2. Ticks the day's run session when a run was recorded and covers the plan (85% of the planned distance; never before
 //      garmin_sync_state.autotick_from, and only once per day, so an untick sticks).
 //   3. (Garmin weigh-ins are no longer copied into daily_logs: Hevy or typed only.)
 //   4. Walks backwards through history 28 days at a time until the time budget is
@@ -305,7 +305,7 @@ async function autoTick(uid: string, days: string[]): Promise<number> {
   const from = days[0], to = days[days.length - 1];
   const q = (table: string, cols: string, col: string) => admin.from(table).select(cols).eq("user_id", uid).gte(col, from).lte(col, to);
   const [acts, ticks, checks, picks, swaps] = await Promise.all([
-    q("garmin_activities", "activity_id, local_date, type_key, duration_s", "local_date"),
+    q("garmin_activities", "activity_id, local_date, type_key, duration_s, distance_m", "local_date"),
     q("garmin_autoticks", "log_date", "log_date"),
     q("daily_checks", "log_date, item_id, is_checked", "log_date"),
     q("pick_sessions", "log_date, kind, session", "log_date"),
@@ -314,7 +314,7 @@ async function autoTick(uid: string, days: string[]): Promise<number> {
   for (const r of [acts, ticks, checks, picks, swaps]) if (r.error) throw new Error(r.error.message);
   const source = new Map((swaps.data ?? []).map((s: Any) => [s.log_date, s.source_date]));
   const planDates = days.map((d) => source.get(d) ?? d);
-  const { data: plan, error } = await admin.from("plan_days").select("date, type, kind, session").eq("plan_version", "v2").in("date", planDates).order("session");
+  const { data: plan, error } = await admin.from("plan_days").select("date, type, kind, session, distance_km").eq("plan_version", "v2").in("date", planDates).order("session");
   if (error) throw new Error(error.message);
   const done = new Set((ticks.data ?? []).map((t: Any) => t.log_date));
   let n = 0;
@@ -327,8 +327,14 @@ async function autoTick(uid: string, days: string[]): Promise<number> {
     const planned = (plan ?? []).find((p: Any) => p.date === (source.get(day) ?? day));
     const want = wantedTypes(planned?.type ?? null, planned?.kind ?? null, pickC, pickName);
     if (!want) continue;
-    const act = (acts.data ?? []).find((a: Any) => a.local_date === day && want.test(a.type_key) && Number(a.duration_s ?? 0) >= 300);
-    if (!act) continue;
+    // The day's matching activities. A planned run (or race) only ticks when the runs add up to at least 85% of the planned distance, so a short
+    // run is left for the app to show as actual against planned (life/js/runmatch.js is the same rule). An optional run/walk/hike day needs 20 minutes.
+    const minS = planned?.type === "hike_or_run" || planned?.type === "walk" ? 1200 : 300;
+    const todays = (acts.data ?? []).filter((a: Any) => a.local_date === day && want.test(a.type_key) && Number(a.duration_s ?? 0) >= minS);
+    if (!todays.length) continue;
+    const plannedKm = planned?.distance_km != null ? Number(planned.distance_km) : null;
+    if (!pickC && (planned?.type === "run" || planned?.type === "race") && plannedKm && todays.reduce((t: number, a: Any) => t + (Number(a.distance_m) || 0), 0) < 0.85 * plannedKm * 1000) continue;
+    const act = todays.reduce((best: Any, a: Any) => (Number(a.distance_m) || 0) > (Number(best.distance_m) || 0) ? a : best, todays[0]);
     if (!on("session:run")) {
       const { error: e1 } = await admin.from("daily_checks").upsert(
         { user_id: uid, log_date: day, item_id: "session:run", is_checked: true, updated_at: new Date().toISOString() },
