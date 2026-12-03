@@ -41,7 +41,13 @@ export function wire(el, acts){
   async function run(node, e){
     const fn = acts[node.dataset.act];
     if (!fn) return;
+    // A button or form already saving ignores a second tap (on a slow connection a double tap on "Add" used to save twice).
+    // Checkboxes, selects and text fields are left alone: dropping their second change would leave the screen out of step.
+    const guard = !node.matches('input, select, textarea');
+    if (guard && node.dataset.busy) return;
+    if (guard) node.dataset.busy = '1';
     try { await fn(node, e); } catch (err) { console.error(err); toast(String(err.message || 'Something went wrong').replace(/^(Type)?Error:\s*/, '')); }
+    finally { if (guard) delete node.dataset.busy; }
   }
   el.addEventListener('click', (e) => {
     const n = e.target.closest('[data-act]');

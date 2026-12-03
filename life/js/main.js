@@ -17,6 +17,7 @@ const TABS = [['today', 'Today'], ['goals', 'Goals'], ['week', 'Week'], ['review
 const $ = (s) => document.querySelector(s);
 let signedIn = false;
 let renderToken = 0;
+let awayReady = Promise.resolve(); // breaks/trips (away.js): read once per sign-in, alongside the first screen's code
 
 // Forgotten PIN: signing out clears the lock on this device.
 async function forgotPin(){
@@ -62,7 +63,7 @@ async function route(){
     return;
   }
   try {
-    const view = await import(`./views/${name}.js`);
+    const [view] = await Promise.all([import(`./views/${name}.js`), awayReady]);
     if (token !== renderToken) return;
     await view.render(root, parts.slice(1));
   } catch (err) {
@@ -89,7 +90,7 @@ async function showApp(session){
   $('#date').textContent = formatDateFull(todayStr());
   const setup = $('#setup');
   if (setupMode()) { setup.hidden = false; setup.innerHTML = `<p><b>Setup mode.</b> Life starts on ${formatDateFull(LIFE_START)}. Until then the app behaves as if it is already that day: ticks and logs you make now count as ${formatDateFull(LIFE_START)}, and nothing earlier is shown or prompted. Set up your goals, habits and commitments now.</p>`; } else setup.hidden = true;
-  try { await loadAway(); } catch (err) { console.warn('Away mode not loaded:', err.message); }
+  awayReady = loadAway().catch((err) => { console.warn('Away mode not loaded:', err.message); });
   initLock(route);
   route();
 }

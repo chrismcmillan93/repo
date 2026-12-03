@@ -91,7 +91,7 @@ foods, weigh-in; used by Today and Health), `fit/week.js` (one week, day swaps a
   @cmfitnesslog post maker in Lifts (`fit/posters.js`; its fonts are
   loaded only when the post panel opens).
 - **Install + offline** (`manifest.webmanifest`, `icons/`, `sw.js`, `js/pwa.js`). The
-  service worker is network-first for the app's own files **and for Supabase reads**
+  service worker is cache-first for the app's own files (precached per `VERSION`, since 2026-12-03, see "Speed" below) and network-first **for Supabase reads**
   (GET `/rest/v1/` and the `get_day_bundle` RPC, keyed by its body), keeping the last
   answer so every screen opened before still shows offline. Writes are never cached:
   `supabaseClient.js guardedFetch` refuses any non-read while `navigator.onLine` is false
@@ -340,7 +340,7 @@ panel on Today. Tables `life.quits` and `life.quit_slips` (migration `life_quit_
   (`settings.last_backup`, falling back to `backup_started`).
 - Migration `20261121150000_life_craving_niggles.sql`: `quits.plans`,
   `quit_slips.slip_part`, `quit_cravings`, `niggles`; own-row RLS, authenticated only.
-  `sw.js` never caches `quit_cravings` either. `sw.js` `VERSION` is `v11`. **Updates:** there is no "update bar" in this app (that is the Thailand app's). Files are network-first so each open fetches fresh; `pwa.js` reloads once on `controllerchange`, and Settings → App version shows `BUILD` with a "Get the latest version" button (`refreshApp()`: compares `BUILD` with the server's `js/pwa.js`; if newer, asks the worker to update, re-fetches every file in `sw.js` `FILES` with `cache: 'reload'`, then reloads; if already latest it just says so. **Never unregister the worker there**: without it the reload is served from the browser's HTTP/memory cache (GitHub Pages: `max-age=600`) and comes back on the old version, which is exactly how the button "did nothing" before 2026-11-27). Bump `BUILD` in `pwa.js` and `VERSION` in `sw.js` together each release.
+  `sw.js` never caches `quit_cravings` either. `sw.js` `VERSION` is `v11`. **Updates:** there is no "update bar" in this app (that is the Thailand app's). Files are cache-first per `VERSION` (since 2026-12-03): a release reaches phones when the browser sees the changed `sw.js`, the new worker precaches every file and takes over, and `pwa.js` reloads once on `controllerchange`, and Settings → App version shows `BUILD` with a "Get the latest version" button (`refreshApp()`: compares `BUILD` with the server's `js/pwa.js`; if newer, asks the worker to update, re-fetches every file in `sw.js` `FILES` with `cache: 'reload'`, then reloads; if already latest it just says so. **Never unregister the worker there**: without it the reload is served from the browser's HTTP/memory cache (GitHub Pages: `max-age=600`) and comes back on the old version, which is exactly how the button "did nothing" before 2026-11-27). Bump `BUILD` in `pwa.js` and `VERSION` in `sw.js` together each release.
 
 ## Readiness, body patterns and habits vs sleep (2026-11-27)
 
@@ -609,7 +609,7 @@ Runs are still ticked from Garmin (`session:run`). Tested live on 30 Nov (Full B
 - **No "no commitment" nudge for a goal that has not started** (`start_date > today`): Today skips it entirely, including the stalled check.
 - **Goal pace marker** (the line on the progress bar) uses `goalExpectedExact()` (unrounded), so it moves a little every day; the whole-percent figure in the text is unchanged. The goal maths moved to `js/goalmath.js` (pure, tested; `lib.js` re-exports it).
 - **A steps goal never reads 100% from ticking steps** (`goalPct` caps at 99) until you press Mark achieved (then 100), because repeating commitments or more steps may follow; the goal page says so when every step is ticked. Numeric goals are unchanged.
-- **Blank page after a deploy (fixed 2026-11-30):** the worker's network-first fetch used the browser's HTTP cache (GitHub Pages sends `max-age=600`), so right after a release a new module could load next to a stale cached one that lacked an export, the module graph failed and the app stayed blank. Same-origin requests in `networkFirst` now use `cache: 'no-cache'` (revalidate). Until a device has the new worker, a hard refresh (Ctrl+Shift+R) or waiting ten minutes clears it.
+- **Blank page after a deploy (fixed 2026-11-30; superseded 2026-12-03 by cache-first, which can't mix versions at all):** the worker's network-first fetch used the browser's HTTP cache (GitHub Pages sends `max-age=600`), so right after a release a new module could load next to a stale cached one that lacked an export, the module graph failed and the app stayed blank. Same-origin requests in `networkFirst` now use `cache: 'no-cache'` (revalidate). Until a device has the new worker, a hard refresh (Ctrl+Shift+R) or waiting ten minutes clears it.
 - **Blank page when signed out (fixed 2026-11-30):** `main.js` skipped the first session answer when it was "signed out" (`lastUser` started as `null`, the same as a signed-out answer), so neither the sign-in screen nor the app was ever shown; a session that had expired looked like a dead blank page. `lastUser` now starts `undefined`.
 - `sw.js` `VERSION` is `v33`, `BUILD` `2026-11-30c`.
 - **Giving up start dates can be in the past (2026-11-30, on request):** the Start date field has no minimum, so a run that began before 30 Nov counts from the real day (a personal streak, not part of the fresh-start plan). Slips still must fall between the start date and today. `sw.js` `VERSION` is `v34`, `BUILD` `2026-11-30d`.
@@ -686,6 +686,46 @@ A second nutrition plan, **`v5` "aggressive cut"** (source: `supabase/seed/fitne
 - **Weekly-average checkpoints against your weight** (`checkpointFor()` in `nutplan.js`, tested): the Diet tab's cut view says "Checkpoint from Mon 14 Dec: 98.5 kg (weekly average). Your weekly average is 99.0 kg. You are 0.5 kg above it. Next: 97.7 kg from Mon 21 Dec." `rules.weight_checkpoints` accepts numbers, "about 99.3 (...)" text and date ranges. `food_rules`, `guardrails`, `fixed_rules` and the change log are shown as reference notes in the same view (unchanged).
 - Why a Hevy session wasn't ticked (2026-12-03): the Full Body #2 workout was **created in Hevy at 06:03 on 3 Dec** (back-dated to start on 2 Dec), so no earlier sync could have seen it; the 06:19 sync pulled it and ticked it (autotick row for 2 Dec). Late-logged workouts tick on the next half-hourly sync.
 - `sw.js` `VERSION` is `v48`, `BUILD` `2026-12-03a`.
+
+## Speed (2026-12-03)
+
+Today took ~3 s to draw at phone latency (measured locally: Supabase stubbed with 150 ms a request) and every
+tick re-read the whole screen. Now ~0.9 s, and adding a task is 8 requests instead of 37.
+
+- **Service worker: cache-first for the app's own files.** Before, every open revalidated all ~80 modules
+  with the server (network-first + `cache: 'no-cache'`), one import level at a time, so a weak signal meant a
+  long blank screen. Now `FILES` is precached per `VERSION` and served from the cache (index.html included),
+  so a repeat open fetches no code at all. **Consequence: an edit reaches phones only when `VERSION` in
+  `sw.js` is bumped** (the rule was already "bump `VERSION` and `BUILD` together each release"; it is now
+  load-bearing). **Every new JS file must be added to `FILES`** (`js/start.js` was missing: after an update,
+  opening offline would have failed, because `main.js` imports it). A one-liner to check:
+  `for f in $(find js -name '*.js'); do grep -q "'$f'" sw.js || echo MISSING $f; done`.
+  "Get the latest version" still works: a script `fetch` with `cache: 'reload'` (destination `''`) bypasses
+  the cache; a browser reload or pull-to-refresh doesn't (it would refetch everything). Supabase reads stay
+  network-first; Giving up and Money stay uncached.
+- **supabase-js pinned** to `@2.119.2` in `index.html` and `sw.js` `CDN` (keep the two in step), loaded with
+  `defer`. `@2` was a moving target, so it could never be served from the cache safely. Google Fonts are
+  kept in a `life-fonts` cache.
+- **Today (`views/today.js`) reads everything side by side.** `loadCore()` (goals, tasks, habits, checks,
+  close, commitments, steps) and `loadExtras()` (events, reviews, settings, quits, niggles, mood, Garmin
+  activities, pics, money, books, meal prep, cut) run in one `Promise.all`; the day card, Recovery, trips and
+  the race countdown start at the same moment instead of after. `syncFit` runs **after** the first draw and
+  redraws the commitments when it finishes. A tick/add/delete calls `refresh()`, which re-reads `loadCore()`
+  only. **When adding a panel to Today**, put its read in `loadExtras()` wrapped in `safe()`, never as
+  another `await` after the others.
+- **Shared reads:** `store.settings.get()` shares one read for 5 s (each caller gets its own copy; `save()`
+  drops it); `loadNutrition()` shares one in-flight request and fetches v4 and v5 together;
+  `db.getDayBundle()` shares a request only while one for the same date is in flight (never caches);
+  `syncFit()` shares a sync of the same week for 8 s (Today → Week → Goals no longer repeat it); Week and
+  Goals pass `{ force: true }` on a refresh after a change, as does Today's day card.
+- **Fewer round trips:** `ensureRecurring()` reads rules and existing rows together; `loadCountdowns()`
+  reads payments alongside events; `trip.js` uses `store.userId()` instead of `auth.getUser()` (a call to the
+  auth server on every Today open); `main.js` loads breaks (`loadAway()`) alongside the view's code.
+- **Double taps:** `ui.js wire()` ignores a second tap on a button or form that is still saving (inputs and
+  checkboxes are not guarded, so their state can't drift from the screen).
+- Database: the advisors show nothing for `life` (tables are small, policies already fine); the lag was
+  round trips, not queries.
+- `sw.js` `VERSION` is `v49`, `BUILD` `2026-12-03b`.
 
 ## Not built yet
 

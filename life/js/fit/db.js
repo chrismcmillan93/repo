@@ -8,14 +8,25 @@ function checkError(error){
   if (error) throw new Error(error.message || 'Database error');
 }
 
+const bundleInFlight = {};
+
 export const db = {
   // Single round-trip for the Today screen: block/week/day type, target,
   // session+exercises, run prescription, meals, rules, and this user's
   // existing log/checks for the date. See the get_day_bundle migration.
-  async getDayBundle(dateStr){
-    const { data, error } = await supabase.rpc('get_day_bundle', { p_date: dateStr });
-    checkError(error);
-    return data;
+  // Two callers asking for the same day at the same moment (Today's recovery panel and its day card) share
+  // one request. Nothing is kept once it answers, so a reload after a tick always gets fresh data.
+  getDayBundle(dateStr){
+    if (!bundleInFlight[dateStr]) {
+      bundleInFlight[dateStr] = (async () => {
+        try {
+          const { data, error } = await supabase.rpc('get_day_bundle', { p_date: dateStr });
+          checkError(error);
+          return data;
+        } finally { delete bundleInFlight[dateStr]; }
+      })();
+    }
+    return bundleInFlight[dateStr];
   },
 
   dailyLogs: {

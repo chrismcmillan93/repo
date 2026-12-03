@@ -93,12 +93,21 @@ export const habitChecks = {
   }
 };
 
+// Settings is one row read by many loaders at once (Today alone asked for it four times), so a read is
+// shared for a few seconds; every caller gets its own copy, and a save drops the shared read.
+let settingsRead = null;
 export const settings = {
   async get(){
-    const row = ok(await supabase.from('settings').select('data').eq('user_id', uid).maybeSingle());
-    return (row && row.data) || {};
+    if (!settingsRead || Date.now() - settingsRead.at > 5000) {
+      const p = supabase.from('settings').select('data').eq('user_id', uid).maybeSingle().then(ok).then((row) => (row && row.data) || {});
+      settingsRead = { at: Date.now(), p };
+      p.catch(() => { if (settingsRead && settingsRead.p === p) settingsRead = null; });
+    }
+    return structuredClone(await settingsRead.p);
   },
   async save(data){
+    settingsRead = null;
     ok(await supabase.from('settings').upsert({ user_id: uid, data, updated_at: new Date().toISOString() }, { onConflict: 'user_id' }));
+    settingsRead = null;
   }
 };

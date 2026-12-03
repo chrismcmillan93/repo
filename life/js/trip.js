@@ -5,10 +5,11 @@
 import { supabase } from './supabaseClient.js';
 import { todayStr, addDays } from './fit/utils.js';
 import { orderEntries } from './tripmatch.js';
+import { userId } from './store.js';
 
 export async function loadUsa(today = todayStr()){
   try {
-    const { data: trips } = await supabase.schema('usa').from('trips').select('id,name,start_date,end_date').eq('user_id', (await supabase.auth.getUser()).data.user.id);
+    const { data: trips } = await supabase.schema('usa').from('trips').select('id,name,start_date,end_date').eq('user_id', userId()); // the signed-in id we already have (auth.getUser() is a round trip to the auth server)
     const trip = (trips || []).find((t) => t.start_date && t.end_date && today >= t.start_date && today <= t.end_date);
     if (!trip) return null;
     const u = supabase.schema('usa');

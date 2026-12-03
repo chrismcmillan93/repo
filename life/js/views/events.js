@@ -30,10 +30,11 @@ async function loadRaceData(){
 // Everything still ahead (or happening now), soonest first. A race that already has a result is no longer "coming up".
 export async function loadCountdowns(raceData){
   const today = todayStr();
-  const [own, { races, bookedBy, resultBy }] = await Promise.all([store.events.list(), raceData || loadRaceData()]);
   // Yearly and one-off payments (MOT, car tax, passport) count down here as renewals: title and date only, never the amount.
-  let pays = [];
-  try { if (!privateBlocked()) pays = (await store.moneyPayments.list((q) => q.eq('active', true))).filter((p) => p.cadence === 'yearly' || p.cadence === 'one_off'); } catch (_) { pays = []; }
+  // Read alongside the events and races, not after them.
+  const payments = privateBlocked() ? Promise.resolve([]) : store.moneyPayments.list((q) => q.eq('active', true)).catch(() => []);
+  const [own, { races, bookedBy, resultBy }, payRows] = await Promise.all([store.events.list(), raceData || loadRaceData(), payments]);
+  const pays = payRows.filter((p) => p.cadence === 'yearly' || p.cadence === 'one_off');
   const rows = own.map((e) => {
     const date = e.repeats_yearly ? nextYearly(e.start_date, today) : e.start_date;
     return { id: e.id, own: true, title: e.title, kind: e.kind, date, end: e.repeats_yearly ? null : e.end_date, note: e.note, yearly: e.repeats_yearly };

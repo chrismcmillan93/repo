@@ -18,9 +18,10 @@ export async function render(root){
   root.innerHTML = '<div id="weekmain"></div><div id="mealprep" class="stack" hidden></div>';
   const main = root.querySelector('#weekmain');
 
+  let synced = false; // the first load may share a sync another screen just ran; a refresh after a change always re-syncs
   async function load(){
     const goals = await store.goals.list((q) => q.eq('status', 'active').order('created_at'));
-    await syncFit(week, goals);
+    await syncFit(week, goals, { force: synced }); synced = true;
     const [commits, all, steps, rules] = await Promise.all([
       weekCommitments(week),
       store.commitments.list((q) => q.gte('week_start', addDays(week, -49)).lte('week_start', week).order('created_at')),
