@@ -431,7 +431,7 @@ Life is a new plan that begins on **Monday 30 November 2026** (the same day the 
   the current one, and ticks and logs made early are dated 30 Nov. A banner (`#setup`, `main.js`) says so.
   Nothing earlier is created, read, shown or prompted. `life-push` still sends nothing before the start
   (the cron call returns `before the start date`; redeployed 2026-11-27 as v8 with the new date). The old
-  holding-screen code in `main.js` is now unreachable (`beforeStart(todayStr())` is never true) and can go.
+  holding-screen code in `main.js` was unreachable (`beforeStart(todayStr())` is never true) and was removed on 2026-12-03, together with the setup-mode banner (`#setup`), which could only show before the start. `setupMode()` and `beforeStart()` stay in `fit/utils.js` / `start.js` (tested, harmless).
 - **What the floor applies to (Chris, 2026-11-27: "the clean slate was about reviews and old plans, not my data").** The floor is for
   **plans, reviews and the old plan's logs**, never for device data:
   - **Floored** (`floorDate`, `FIRST_WEEK`, `LIFE_START` filters): goals, tasks, commitments and their repeats, habit checks, journal and reviews
@@ -726,6 +726,7 @@ tick re-read the whole screen. Now ~0.9 s, and adding a task is 8 requests inste
 - Database: the advisors show nothing for `life` (tables are small, policies already fine); the lag was
   round trips, not queries.
 - `sw.js` `VERSION` is `v49`, `BUILD` `2026-12-03b`.
+- Same day: the "Life starts on" holding screen and the setup-mode banner were removed (both unreachable after 30 Nov). Decided against showing saved data instantly while fresh data loads: Today waits for live data. `sw.js` `VERSION` is `v50`, `BUILD` `2026-12-03c`.
 
 ## Not built yet
 
