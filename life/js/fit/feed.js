@@ -35,20 +35,32 @@ export async function syncBookGoals(goalRows = []){
   } catch (err) { console.warn('Books goal not updated:', err && err.message); }
 }
 
-export async function syncFit(weekStart, goalRows = []){
-  await syncBookGoals(goalRows);
+// Today, Week and Goals each run this on load, so moving between them used to repeat the whole sync. A sync of
+// the same week within a few seconds shares the one already done (or still running); `force` (a tick on the
+// day card) always runs a fresh one.
+let lastSync = null;
+export function syncFit(weekStart, goalRows = [], { force = false } = {}){
+  if (!force && lastSync && lastSync.weekStart === weekStart && Date.now() - lastSync.at < 8000) return lastSync.p;
+  const p = runSyncFit(weekStart, goalRows);
+  lastSync = { weekStart, at: Date.now(), p };
+  return p;
+}
+
+async function runSyncFit(weekStart, goalRows){
+  const books = syncBookGoals(goalRows); // runs alongside the rest instead of before it
   const today = todayStr();
-  if (weekStart > today) return;
-  if (endInBreak(addDays(weekStart, 6))) return; // a week that ended during a break is left empty, not scored
+  if (weekStart > today || endInBreak(addDays(weekStart, 6))) { await books; return; } // a week that ended during a break is left empty, not scored
   try {
     const uid = store.userId();
     const weekEnd = addDays(weekStart, 6);
-    const [planDays, checks, logs, nut, existing] = await Promise.all([
+    const [planDays, checks, logs, nut, existing, cfg, weeks] = await Promise.all([
       db.planDays.listRange('v2', weekStart, weekEnd),
       db.dailyChecks.listRange(uid, weekStart, weekEnd),
       db.dailyLogs.listRange(uid, weekStart, weekEnd),
       loadNutrition(),
-      store.commitments.list((q) => q.eq('week_start', weekStart).not('source', 'is', null))
+      store.commitments.list((q) => q.eq('week_start', weekStart).not('source', 'is', null)),
+      store.settings.get().catch(() => null),
+      planWeeks()
     ]);
     const on = checks.filter((c) => c.is_checked);
     const trained = new Set(on.filter((c) => /^session:(?!rest)/.test(c.item_id)).map((c) => c.log_date));
@@ -79,7 +91,7 @@ export async function syncFit(weekStart, goalRows = []){
     const garminSources = ['garmin_sleep', 'garmin_steps', 'garmin_km'];
     let garminOk = false;
     try {
-      const [cfg, weeks] = await Promise.all([store.settings.get(), planWeeks()]);
+      if (!cfg) throw new Error('settings not available');
       const pw = weeks.find((w) => w.start_date === weekStart);
       const extra = await garminCommitments(garminPrefs(cfg), weekStart, pw && pw.run_km != null ? Number(pw.run_km) : null);
       extra.forEach(([source, title, target, done]) => rows.push([source, title, target, done, null]));
@@ -115,4 +127,5 @@ export async function syncFit(weekStart, goalRows = []){
   } catch (err) {
     console.warn('Fitness feed unavailable:', err && err.message);
   }
+  await books;
 }

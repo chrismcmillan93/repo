@@ -16,9 +16,10 @@ export async function render(root, params){
   const today = todayStr(), weekStart = startOfWeek(today);
   let d = null, sel = params[0] || null, mode = 'view';
 
+  let synced = false; // the first load may share a sync another screen just ran; a refresh after a change always re-syncs
   async function load(){
     const goals = await store.goals.list((q) => q.neq('status', 'stopped').order('created_at'));
-    await syncFit(weekStart, goals);
+    await syncFit(weekStart, goals, { force: synced }); synced = true;
     const [steps, commits, tasks] = await Promise.all([
       store.steps.list((q) => q.order('due_date', { nullsFirst: false }).order('sort_order')),
       weekCommitments(weekStart),

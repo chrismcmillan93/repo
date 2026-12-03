@@ -43,25 +43,27 @@ export function setAdjustEnabled(on){
 
 // Loaded once per page: { plan, dayTypes: {key: row}, dayTypeList, phases, cut } or null if none. `cut` is the same shape for the cut phase
 // (plan_version 'v5', see nutplan.js) or null when there isn't one; the base plan (v4) is always what `plan` etc. mean.
+// Loaded once per page. Callers that arrive while it is loading share the same request (Today used to start
+// three copies at once), and the base plan (v4) and the cut (v5) are fetched side by side: one round trip, not four.
+let nutritionLoading = null;
 export async function loadNutrition(){
   if (state.nutrition !== undefined) return state.nutrition;
+  if (!nutritionLoading) nutritionLoading = fetchNutrition().then((n) => { state.nutrition = n; nutritionLoading = null; return n; });
+  return nutritionLoading;
+}
+async function fetchNutrition(){
+  const soft = (p) => p.catch(() => null); // the cut (v5) is optional: if it can't be read, v4 applies on its own
   try {
-    const plan = await db.nutrition.getPlan('v4');
-    if (!plan) { state.nutrition = null; return null; }
-    const [dayTypeList, phases] = await Promise.all([db.nutrition.listDayTypes('v4'), db.nutrition.listPhases('v4')]);
-    let cut = null;
-    try {
-      const cplan = await db.nutrition.getPlan('v5');
-      if (cplan) {
-        const [cl, cph] = await Promise.all([db.nutrition.listDayTypes('v5'), db.nutrition.listPhases('v5')]);
-        if (cl.length) cut = { plan: cplan, dayTypes: Object.fromEntries(cl.map((d) => [d.key, d])), dayTypeList: cl, phases: cph };
-      }
-    } catch (_) { cut = null; } // no cut phase: v4 applies on its own
-    state.nutrition = { plan, dayTypes: Object.fromEntries(dayTypeList.map((d) => [d.key, d])), dayTypeList, phases, cut };
+    const [plan, dayTypeList, phases, cplan, cl, cph] = await Promise.all([
+      db.nutrition.getPlan('v4'), db.nutrition.listDayTypes('v4'), db.nutrition.listPhases('v4'),
+      soft(db.nutrition.getPlan('v5')), soft(db.nutrition.listDayTypes('v5')), soft(db.nutrition.listPhases('v5'))
+    ]);
+    if (!plan) return null;
+    const cut = cplan && cl && cl.length ? { plan: cplan, dayTypes: Object.fromEntries(cl.map((d) => [d.key, d])), dayTypeList: cl, phases: cph || [] } : null;
+    return { plan, dayTypes: Object.fromEntries(dayTypeList.map((d) => [d.key, d])), dayTypeList, phases, cut };
   } catch (_) {
-    state.nutrition = null;
+    return null;
   }
-  return state.nutrition;
 }
 
 export function inNutritionPlan(nut, date){

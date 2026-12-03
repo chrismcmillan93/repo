@@ -31,51 +31,64 @@ export async function render(root, params = []){
   if (/^\d{4}-\d\d-\d\d$/.test(params[0] || '')) return renderPastDay(root, params[0]);
   const today = todayStr();
   const weekStart = startOfWeek(today);
-  let d = null;
+  let d = {};
+  let ready = false; // set once the first full read is drawn; until then a refresh only reads
   let closing = false;
 
-  async function load(){
-    const [goals, tasks, habits, checks, closed, coming, reviewsDue, cfg] = await Promise.all([
+  // Everything Today shows is read side by side: one wait, not the old chain of fifteen-odd requests one after
+  // another. Split in two so a tick or an add re-reads only what it can change (core), not the whole screen.
+  const safe = (p, fallback) => Promise.resolve().then(() => p).catch(() => fallback);
+  async function loadCore(){
+    const [goals, tasks, habits, checks, closed, commits, steps] = await Promise.all([
       store.goals.list((q) => q.eq('status', 'active').order('created_at')),
       store.tasks.list((q) => q.or(`status.eq.open,and(status.eq.done,done_on.eq.${today})`).order('created_at')),
       store.habits.list((q) => q.eq('archived', false).order('sort_order').order('created_at')),
       store.habitChecks.listSince(addDays(today, -90)),
       store.journal.list((q) => q.eq('entry_date', today).eq('kind', 'close')),
-      loadCountdowns().catch(() => []),
-      dueReviews().catch(() => []),
-      store.settings.get().catch(() => ({}))
+      weekCommitments(weekStart),
+      store.steps.list()
     ]);
     await carryOver(tasks);
-    await syncFit(weekStart, goals);
-    const [commits, steps] = await Promise.all([weekCommitments(weekStart), store.steps.list()]);
-    // Giving up: only the ones set to show here, under the name you chose. Never blocks Today.
-    let quits = [];
-    try {
-      if (privateBlocked()) throw new Error('locked'); // locked: the panel stays empty and nothing is fetched
-      const mine = (await store.quits.list((q) => q.eq('archived', false).eq('show_today', true).order('created_at')));
+    Object.assign(d, { goals, tasks, habits, checks, closed: closed.length > 0, commits, steps, byId: Object.fromEntries(goals.map((g) => [g.id, g])) });
+  }
+  // The rest: read once when Today opens. None of it can block Today.
+  async function loadExtras(){
+    // Giving up: only the ones set to show here, under the name you chose. Locked: the panel stays empty and nothing is fetched.
+    const quitsP = privateBlocked() ? Promise.resolve([]) : safe((async () => {
+      const mine = await store.quits.list((q) => q.eq('archived', false).eq('show_today', true).order('created_at'));
       const slips = mine.length ? await store.quitSlips.list() : [];
-      quits = mine.map((q) => ({ id: q.id, label: q.alias || q.name, days: streakInfo(q, slips.filter((s) => s.quit_id === q.id), today).current, upcoming: streakInfo(q, [], today).upcoming || 0 }));
-    } catch (_) { quits = []; }
-    if (cfg && !cfg.backup_started && !cfg.last_backup) { cfg.backup_started = today; store.settings.save({ ...cfg }).catch(() => {}); }
-    let niggles = [];
-    try { niggles = await store.niggles.list((q) => q.is('resolved_on', null)); } catch (_) { niggles = []; }
-    // Today's one-tap mood and energy, and the running-load check (7 days against your recent weeks). Neither can block Today.
-    let mood = null, spike = null;
-    try { mood = (await store.moods.list((q) => q.eq('mood_date', today)))[0] || null; } catch (_) { mood = null; }
-    try { spike = loadSpike(await garmin.activities(addDays(today, -34), today), today); } catch (_) { spike = null; }
-    let pics = [];
-    try { pics = await store.progressPics.list(); } catch (_) { pics = []; }
-    // Money (private): only fetched while the app lock is open, and never able to break Today.
-    let money = null;
-    try { if (!privateBlocked()) money = await loadMoneySummary(); } catch (_) { money = null; }
-    let books = [];
-    try { books = nowOn(await store.books.list((q) => q.eq('status', 'reading').order('created_at'))); } catch (_) { books = []; }
-    let prep = null;
-    try { prep = await prepNudge(today); } catch (_) { prep = null; }
+      return mine.map((q) => ({ id: q.id, label: q.alias || q.name, days: streakInfo(q, slips.filter((s) => s.quit_id === q.id), today).current, upcoming: streakInfo(q, [], today).upcoming || 0 }));
+    })(), []);
     // The cut phase ends when the weekly average reaches its target: a nudge (it is switched off by date or by hand, never silently).
-    let cutDone = null;
-    try { const nut = await loadNutrition(); if (nut && nut.cut) { const st = cutStatus(nut, today, (await effectiveWeight(store.userId(), today)).weight); if (st.state === 'reached') cutDone = st; } } catch (_) { cutDone = null; }
-    d = { cutDone, prep, books, money, pics, mood, spike, niggles, quits, cfg, goals, tasks, habits, checks, closed: closed.length > 0, coming, reviewsDue, commits, steps, byId: Object.fromEntries(goals.map((g) => [g.id, g])) };
+    const cutP = safe((async () => {
+      const [nut, w] = await Promise.all([loadNutrition(), effectiveWeight(store.userId(), today)]);
+      if (!nut || !nut.cut) return null;
+      const st = cutStatus(nut, today, w.weight);
+      return st.state === 'reached' ? st : null;
+    })(), null);
+    const [coming, reviewsDue, cfg, quits, niggles, moodRows, acts, pics, money, books, prep, cutDone] = await Promise.all([
+      safe(loadCountdowns(), []),
+      safe(dueReviews(), []),
+      safe(store.settings.get(), {}),
+      quitsP,
+      safe(store.niggles.list((q) => q.is('resolved_on', null)), []),
+      // Today's one-tap mood and energy, and the running-load check (7 days against your recent weeks).
+      safe(store.moods.list((q) => q.eq('mood_date', today)), []),
+      safe(garmin.activities(addDays(today, -34), today), null),
+      safe(store.progressPics.list(), []),
+      // Money (private): only fetched while the app lock is open.
+      privateBlocked() ? null : safe(loadMoneySummary(), null),
+      safe(store.books.list((q) => q.eq('status', 'reading').order('created_at')), []),
+      safe(prepNudge(today), null),
+      cutP
+    ]);
+    if (cfg && !cfg.backup_started && !cfg.last_backup) { cfg.backup_started = today; store.settings.save({ ...cfg }).catch(() => {}); }
+    let spike = null;
+    try { spike = acts ? loadSpike(acts, today) : null; } catch (_) { spike = null; }
+    Object.assign(d, { cutDone, prep, books: nowOn(books), money, pics, mood: moodRows[0] || null, spike, niggles, quits, cfg, coming, reviewsDue });
+  }
+  async function load(){
+    await Promise.all([loadCore(), loadExtras()]);
   }
 
   const dueToday = () => d.tasks.filter((t) => t.due_date === today || t.top_date === today);
@@ -188,8 +201,9 @@ export async function render(root, params = []){
     <section class="panel"><h2>Training and food <small><a href="#/health">Open Health</a></small></h2><p class="push" id="edale" hidden></p><div id="fit"></div></section>
     <section class="panel" id="habits"></section><section class="panel" id="books" hidden></section><section class="panel" id="quits" hidden></section><section class="panel" id="coming"></section></div></div>`;
 
-  const refresh = async () => { await load(); draw(); };
-  const mountFit = () => mountDay(root.querySelector('#fit'), today, { compact: true, onChange: async () => { await syncFit(weekStart, d.goals); d.commits = await weekCommitments(weekStart); draw(); } });
+  const refresh = async () => { await loadCore(); if (ready) draw(); };
+  // A tick on the day card can change the training/meals/weigh-in commitments, so it re-syncs them (forced, never shared).
+  const mountFit = () => mountDay(root.querySelector('#fit'), today, { compact: true, onChange: async () => { if (!ready) return; await syncFit(weekStart, d.goals, { force: true }); d.commits = await weekCommitments(weekStart); draw(); } });
   const find = (id) => d.tasks.find((t) => t.id === id);
   wire(root, {
     gotoday(n){ if (n.value && n.value < today && n.value >= LIFE_START) location.hash = `#/today/${n.value}`; },
@@ -232,8 +246,6 @@ export async function render(root, params = []){
     }
   });
 
-  await load();
-  draw();
   // Last night's sleep, HRV and resting heart rate from Garmin. Hidden until Garmin is connected.
   const recovery = async () => {
     const el = root.querySelector('#recovery');
@@ -252,9 +264,15 @@ export async function render(root, params = []){
         ${t.rows.map((r) => `<div class="row ${r.dim ? 'dim' : ''}"><span class="dow">${esc(r.time)}</span><span class="rt"><span class="rtitle">${esc(r.text)}</span>${r.tag ? `<span class="rmeta">${pill(r.tag, r.tag === 'FIXED' ? 'good' : r.tag === 'NEEDS BOOKING' ? 'warn' : '')}</span>` : ''}</span></div>`).join('')}</section>`).join('');
     } catch (_) { el.innerHTML = ''; }
   };
-  // Weeks to the Edale 50km.
-  raceCountdown(today).then((c) => { const el = root.querySelector('#edale'); if (el && c) { el.textContent = countdownText(c); el.hidden = false; } });
+  // The panels with their own data (the day card, recovery, a trip, the race countdown) start straight away,
+  // alongside the main read, instead of waiting for it.
   recovery();
   trips();
   mountFit();
+  raceCountdown(today).then((c) => { const el = root.querySelector('#edale'); if (el && c) { el.textContent = countdownText(c); el.hidden = false; } });
+  await load();
+  ready = true;
+  draw();
+  // Health-fed commitments (training, meals, weigh-ins, Garmin) are refreshed after the screen is up, then redrawn.
+  syncFit(weekStart, d.goals).then(async () => { d.commits = await weekCommitments(weekStart); if (root.isConnected) draw(); }).catch(() => {});
 }

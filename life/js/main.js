@@ -1,14 +1,12 @@
 // Boot: sign-in, theme, tabs and hash routing.
 // Routes look like #/health/week/2026-11-30; each view gets a fresh root element
 // and the path segments after its name.
-import { LIFE_START, beforeStart } from './start.js';
-import { diffDays } from './streaks.js';
 import { supabase } from './supabaseClient.js';
 import { requestSignIn, verifyCode, signOut, getCurrentSession, onAuthStateChange, readAuthErrorFromUrl } from './auth.js';
 import { setUser } from './store.js';
 import { initTheme } from './theme.js';
 import { state as fitState } from './fit/state.js';
-import { escapeHtml, formatDateFull, todayStr, toast, setupMode } from './fit/utils.js';
+import { escapeHtml, formatDateFull, todayStr, toast } from './fit/utils.js';
 import { registerSw, clearOfflineData } from './pwa.js';
 import { loadAway } from './away.js';
 import { initLock, appBlocked, privateBlocked, lockFormHtml, bindLockForm, clearLock } from './lock.js';
@@ -17,6 +15,7 @@ const TABS = [['today', 'Today'], ['goals', 'Goals'], ['week', 'Week'], ['review
 const $ = (s) => document.querySelector(s);
 let signedIn = false;
 let renderToken = 0;
+let awayReady = Promise.resolve(); // breaks/trips (away.js): read once per sign-in, alongside the first screen's code
 
 // Forgotten PIN: signing out clears the lock on this device.
 async function forgotPin(){
@@ -53,16 +52,8 @@ async function route(){
     bindLockForm(root, { onUnlock: route, onForgot: forgotPin });
     return;
   }
-  if (beforeStart(todayStr()) && name !== 'settings') {
-    const n = diffDays(todayStr(), LIFE_START);
-    root.innerHTML = `<section class="panel"><h2>Life starts on ${formatDateFull(LIFE_START)}</h2>
-      <p class="big">${n}</p><p class="hint">day${n === 1 ? '' : 's'} to go</p>
-      <p>A fresh plan, from day one. Until then nothing is tracked, nothing is due and no reminders are sent. Settings is open if you want to set the app up first.</p>
-      <div class="btns"><a class="btn" href="#/settings">Open Settings</a></div></section>`;
-    return;
-  }
   try {
-    const view = await import(`./views/${name}.js`);
+    const [view] = await Promise.all([import(`./views/${name}.js`), awayReady]);
     if (token !== renderToken) return;
     await view.render(root, parts.slice(1));
   } catch (err) {
@@ -87,9 +78,7 @@ async function showApp(session){
   setUser(session.user.id);
   fitState.session = session;
   $('#date').textContent = formatDateFull(todayStr());
-  const setup = $('#setup');
-  if (setupMode()) { setup.hidden = false; setup.innerHTML = `<p><b>Setup mode.</b> Life starts on ${formatDateFull(LIFE_START)}. Until then the app behaves as if it is already that day: ticks and logs you make now count as ${formatDateFull(LIFE_START)}, and nothing earlier is shown or prompted. Set up your goals, habits and commitments now.</p>`; } else setup.hidden = true;
-  try { await loadAway(); } catch (err) { console.warn('Away mode not loaded:', err.message); }
+  awayReady = loadAway().catch((err) => { console.warn('Away mode not loaded:', err.message); });
   initLock(route);
   route();
 }

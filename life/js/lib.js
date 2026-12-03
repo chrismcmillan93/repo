@@ -93,9 +93,14 @@ export const CADENCE_UNIT = { daily: 'a day', weekly: 'a week', monthly: 'a mont
 
 let ensured = { at: 0, p: null };
 async function createDue(){
-  const rules = await store.rules.list();
-  if (!rules.length) return;
   const today = todayStr(), thisWeek = startOfWeek(today);
+  const floorMonthEarly = monthStart(addDays(thisWeek, -150));
+  // The rules and the rows they already made are read side by side (one round trip, not two).
+  const [rules, haveAll] = await Promise.all([
+    store.rules.list(),
+    store.commitments.list((q) => q.not('rule_id', 'is', null).gte('week_start', floorMonthEarly))
+  ]);
+  if (!rules.length) return;
   const later = (a, b) => (a > b ? a : b);
   // Never before the first week of the fresh start (a repeat must not create a week before it).
   const floorWeek = later(addDays(thisWeek, -56), FIRST_WEEK), floorMonth = monthStart(addDays(thisWeek, -150));
@@ -106,7 +111,8 @@ async function createDue(){
     if (r.cadence === 'monthly') for (let m = later(monthStart(r.start_date), floorMonth); m <= monthStart(today); m = nextMonth(m)) { if (m >= LIFE_START) want.push({ ...base, week_start: m }); }
     else for (let w = later(startOfWeek(r.start_date), floorWeek); w <= thisWeek; w = addDays(w, 7)) want.push({ ...base, week_start: w });
   }
-  const have = await store.commitments.list((q) => q.in('rule_id', rules.map((r) => r.id)).gte('week_start', floorMonth));
+  const ruleIds = new Set(rules.map((r) => r.id));
+  const have = haveAll.filter((c) => ruleIds.has(c.rule_id));
   const seen = new Set(have.map((c) => `${c.rule_id}|${c.week_start}`));
   // Breaks: a week or month that ended during a break is never created.
   await store.upsertIgnore('commitments', want.filter((w) => !seen.has(`${w.rule_id}|${w.week_start}`) && !periodOver(w)), 'user_id,rule_id,week_start');

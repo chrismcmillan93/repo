@@ -19,7 +19,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Life">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Pinned exact version (keep in step with sw.js CDN), deferred so it never blocks the first paint; it still runs before js/main.js. -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 </head>
 <body>
 <section id="auth" class="auth" hidden>
@@ -38,7 +39,7 @@
       <span class="tools"><button class="btn sm" id="themeBtn" type="button">Theme</button><button class="btn sm" id="signOut" type="button">Sign out</button></span></div>
     <nav class="tabs" id="tabs" aria-label="Sections" hidden></nav>
   </div><p id="offline" class="offline" hidden>Offline: showing your last saved data. Changes won't save until you're back online.</p></header>
-  <div class="wrap"><div id="setup" class="nudge setup" hidden></div><main id="main"></main></div>
+  <div class="wrap"><main id="main"></main></div>
 </div>
 <div id="lock" hidden></div>
 <div id="toast-host" aria-live="polite"></div>
