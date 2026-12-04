@@ -32,7 +32,7 @@ export const garmin = {
   activities: (from, to) => range('garmin_activities', ACT, 'local_date', from, to),
   days: (from, to) => range('garmin_days', DAY, 'day', from, to),
   sleep: (from, to) => range('garmin_sleep', SLEEP, 'day', from, to),
-  autoticks: (from, to) => range('garmin_autoticks', 'log_date, activity_id', 'log_date', from, to),
+  autoticks: (from, to) => range('garmin_autoticks', 'log_date, item_id, activity_id', 'log_date', from, to),
   async state(){
     const { data, error } = await supabase.from('garmin_sync_state').select('*').eq('user_id', userId()).maybeSingle();
     if (error) throw new Error(error.message);

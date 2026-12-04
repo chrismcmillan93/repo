@@ -18,7 +18,7 @@ no build step, no framework.
   the generated shopping list and the races in Events all use the `fitness` schema's tables (the training and food backend)
   (`daily_checks`, `daily_logs`, `pick_sessions`, `plan_days`, `plan_weeks`, nutrition
   tables, `week_list_ticks`, `hevy_*`, `races`) and its `get_day_bundle()` RPC, with the same
-  tick ids (`session:lift|run|rest`, `pick:weights|cardio`, `meal:<day type>:<slot>`,
+  tick ids (`session:lift|run|rest|stair`, `pick:weights|cardio`, `meal:<day type>:<slot>`,
   `shop:<food>`). **Changing those ids or the bundle shape breaks this app.**
 - **Sign-in** is a magic-link / email-code session stored under the key `cm-apps-auth` (the name is
   kept so existing sessions survive; renaming it would sign everyone out).
@@ -728,6 +728,40 @@ tick re-read the whole screen. Now ~0.9 s, and adding a task is 8 requests inste
 - `sw.js` `VERSION` is `v49`, `BUILD` `2026-12-03b`.
 - 2026-12-04: a duplicate "Hike 1x per month" showed on Today because a monthly repeat made during setup mode (27 Nov) created a **November** row; the week of 30 Nov touches November and December, so both months' rows showed. The empty November row was deleted (`ensureRecurring()` never recreates a month before `LIFE_START`). Expect the same double only if a pre-start monthly row exists; none do now.
 - Same day: the "Life starts on" holding screen and the setup-mode banner were removed (both unreachable after 30 Nov). Decided against showing saved data instantly while fresh data loads: Today waits for live data. `sw.js` `VERSION` is `v50`, `BUILD` `2026-12-03c`.
+
+## Stair climber: its own Wednesday PM session (2026-12-04)
+
+The Edale plan's stair climber used to be a `finisher` text on Wednesday's Full Body #2. Since lifting V2 it is **its own
+session**: Wednesday evening, at least 6 h after the morning lift, capped at 20 min, **optional (the first thing to drop in a
+busy week)**, Hevy routine "V2 Stair" (folder "50K Race Template V2"). Only the plan changed; no logged tick, log or swap was touched.
+
+- **Backup first:** `fitness_archive.plan_days_20261204` (all 294 v2 rows as they were) and `fitness_archive.functions_20261204`
+  (the old `get_day_bundle()`), migration `20261204100000_...backup_before_stairs`. Private schema like `life_archive` (RLS on, no
+  policies, no grants); the advisor's "RLS enabled, no policy" INFO for both is expected.
+- **More than one session per date** (migration `20261204100100_fitness_plan_days_multi_session`): `plan_days.type` allows `stair`;
+  new columns `time_of_day` (AM/PM), `min_gap_hours`, `hevy_routine`, `session_order` (1 = the day's main session).
+  `get_day_bundle()` returns **every** plan row for the date (after a swap) in `session_order`, stair rows as `session_type`
+  `'stair'`, with those fields in `plan_day`. Verified identical to the old function for all 294 dates apart from the new keys.
+- **Data** (migration `20261204100200_fitness_plan_stair_sessions`): each of the 32 Wednesday finishers became a row `day_id`
+  `<wNN-wed>-pm`, `session` "Stair climber", PM, 6 h gap, `time_cap_min` 20, optional, `session_order` 2; duration and effort
+  from the old text (15 or 20 min RPE 4-5, Low; 10 min in the deload weeks 30 Dec and 1 Sep; the three interval weeks 10 Mar to
+  7 Apr: 20 min "4 x 3 min at RPE 6-7", Moderate; USA weeks 19 and 26 May: `venue_hint` `hotel`, "stair climber or incline
+  walk"). Plus **Wed 9 Dec** (week 2 had no finisher; added on request): 15 min RPE 4-5. 33 in all; the lift rows got `time_of_day`
+  'AM' and `finisher` null. Seed JSON (`supabase/seed/fitness/data/edale-50km-training-plan-v2.json`) updated to match.
+- **App:** `fit/day.js` draws each session as its own card; the stair card is dashed, says "Optional · Drop this first in a busy
+  week", shows PM, minutes, effort, the 6 h gap and the Hevy routine. **Ticks are per session**: `session:stair` is separate from
+  `session:lift` (same `daily_checks`, new id). Swap labels join a date's sessions ("Full Body #2 + Stair climber");
+  `loadSwap()`'s `planByDate` is now date -> array of rows.
+- **Weekly count** (`js/sessions.js trainingCounts`, tested in `tests/sessions.test.mjs`): `fit_training` counts **sessions,
+  not dates**: each date has a main slot and a stair slot. Stairs count as **planned even though optional** (Chris's choice), so
+  each of the 33 stair weeks has one more planned session. Two main ticks on one date still count once, as before.
+- **Garmin** (`garmin-sync` v6): on a date with a stair row, a `stair_climbing` / `indoor_cardio` / `elliptical` activity (plus
+  walking for the hotel variant; **never** `strength_training`, which is how the watch logs the lift) lasting 60% of the planned
+  minutes ticks `session:stair`. Same rule as `sessions.js stairTypeOk/stairMatch`; change both together. `garmin_autoticks` is
+  now keyed `(user_id, log_date, item_id)` (migration `20261204100300_...autoticks_per_item`), so a day can hold a run and a stair
+  autotick; still once per tick, so unticking by hand sticks. The stair card says "Ticked from Garmin" or "ticks on the next sync".
+- **Not done (skipped on request):** pushing the stair session to the Garmin watch calendar. Hevy auto-tick is unchanged (lifts only).
+- `sw.js` `VERSION` is `v51` (added `js/sessions.js`), `BUILD` `2026-12-04a`.
 
 ## Not built yet
 

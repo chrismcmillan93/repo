@@ -15,7 +15,8 @@
 // Each run:
 //   1. Re-reads the last few days (Garmin revises recent days after a late watch
 //      sync), removing activities deleted in Garmin.
-//   2. Ticks the day's run session when a run was recorded and covers the plan (85% of the planned distance; never before
+//   2. Ticks the day's run session when a run was recorded and covers the plan (85% of the planned distance), and a Wednesday
+//      stair session from a stair stepper / indoor cardio activity (never before
 //      garmin_sync_state.autotick_from, and only once per day, so an untick sticks).
 //   3. (Garmin weigh-ins are no longer copied into daily_logs: Hevy or typed only.)
 //   4. Walks backwards through history 28 days at a time until the time budget is
@@ -300,13 +301,42 @@ function wantedTypes(planType: string | null, planKind: string | null, pickCardi
   return null;
 }
 
+// Stair climber (life/js/sessions.js stairTypeOk / stairMatch is the same rule; change both together): the stair stepper,
+// indoor cardio or the elliptical (walking too for the hotel "stair climber or incline walk" variant), never strength (the
+// morning lift), lasting at least 60% of the planned minutes. Once per day per tick, so unticking by hand sticks.
+function stairTypeOk(typeKey: string | null, venueHint: string | null): boolean {
+  const t = String(typeKey ?? "");
+  if (/strength/.test(t)) return false;
+  if (/stair|indoor_cardio|elliptical/.test(t)) return true;
+  return venueHint === "hotel" && /walk/.test(t);
+}
+
+async function stairTick(uid: string, day: string, plan: Any, acts: Any[], checks: Any[]): Promise<number> {
+  const minS = plan.duration_min ? Math.round(plan.duration_min * 60 * 0.6) : 300;
+  const hits = acts.filter((a: Any) => a.local_date === day && stairTypeOk(a.type_key, plan.venue_hint) && Number(a.duration_s ?? 0) >= minS);
+  if (!hits.length) return 0;
+  const act = hits.reduce((best: Any, a: Any) => Number(a.duration_s) > Number(best.duration_s) ? a : best, hits[0]);
+  let n = 0;
+  if (!checks.some((c: Any) => c.log_date === day && c.item_id === "session:stair" && c.is_checked)) {
+    const { error: e1 } = await admin.from("daily_checks").upsert(
+      { user_id: uid, log_date: day, item_id: "session:stair", is_checked: true, updated_at: new Date().toISOString() },
+      { onConflict: "user_id,log_date,item_id" });
+    if (e1) throw new Error(`daily_checks: ${e1.message}`);
+    n = 1;
+  }
+  const { error: e2 } = await admin.from("garmin_autoticks").upsert(
+    { user_id: uid, log_date: day, item_id: "session:stair", activity_id: act.activity_id }, { onConflict: "user_id,log_date,item_id", ignoreDuplicates: true });
+  if (e2) throw new Error(`garmin_autoticks: ${e2.message}`);
+  return n;
+}
+
 async function autoTick(uid: string, days: string[]): Promise<number> {
   if (!days.length) return 0;
   const from = days[0], to = days[days.length - 1];
   const q = (table: string, cols: string, col: string) => admin.from(table).select(cols).eq("user_id", uid).gte(col, from).lte(col, to);
   const [acts, ticks, checks, picks, swaps] = await Promise.all([
     q("garmin_activities", "activity_id, local_date, type_key, duration_s, distance_m", "local_date"),
-    q("garmin_autoticks", "log_date", "log_date"),
+    q("garmin_autoticks", "log_date, item_id", "log_date"),
     q("daily_checks", "log_date, item_id, is_checked", "log_date"),
     q("pick_sessions", "log_date, kind, session", "log_date"),
     q("day_swaps", "log_date, source_date", "log_date"),
@@ -314,12 +344,17 @@ async function autoTick(uid: string, days: string[]): Promise<number> {
   for (const r of [acts, ticks, checks, picks, swaps]) if (r.error) throw new Error(r.error.message);
   const source = new Map((swaps.data ?? []).map((s: Any) => [s.log_date, s.source_date]));
   const planDates = days.map((d) => source.get(d) ?? d);
-  const { data: plan, error } = await admin.from("plan_days").select("date, type, kind, session, distance_km").eq("plan_version", "v2").in("date", planDates).order("session");
+  const { data: allPlan, error } = await admin.from("plan_days").select("date, type, kind, session, distance_km, duration_min, venue_hint").eq("plan_version", "v2").in("date", planDates).order("session");
   if (error) throw new Error(error.message);
-  const done = new Set((ticks.data ?? []).map((t: Any) => t.log_date));
+  // Stair sessions (Wednesday PM, since 2026-12-04) are ticked on their own below; the day's main session is the rest.
+  const plan = (allPlan ?? []).filter((p: Any) => p.type !== "stair");
+  const stairs = (allPlan ?? []).filter((p: Any) => p.type === "stair");
+  const done = new Set((ticks.data ?? []).map((t: Any) => `${t.log_date}|${t.item_id}`));
   let n = 0;
   for (const day of days) {
-    if (done.has(day)) continue;
+    const stair = stairs.find((p: Any) => p.date === (source.get(day) ?? day));
+    if (stair && !done.has(`${day}|session:stair`)) n += await stairTick(uid, day, stair, acts.data ?? [], checks.data ?? []);
+    if (done.has(`${day}|session:run`)) continue;
     const on = (id: string) => (checks.data ?? []).some((c: Any) => c.log_date === day && c.item_id === id && c.is_checked);
     const pickW = on("pick:weights"), pickC = on("pick:cardio");
     if (pickW && !pickC) continue;
@@ -343,7 +378,7 @@ async function autoTick(uid: string, days: string[]): Promise<number> {
       n++;
     }
     const { error: e2 } = await admin.from("garmin_autoticks").upsert(
-      { user_id: uid, log_date: day, item_id: "session:run", activity_id: act.activity_id }, { onConflict: "user_id,log_date", ignoreDuplicates: true });
+      { user_id: uid, log_date: day, item_id: "session:run", activity_id: act.activity_id }, { onConflict: "user_id,log_date,item_id", ignoreDuplicates: true });
     if (e2) throw new Error(`garmin_autoticks: ${e2.message}`);
   }
   return n;
@@ -432,7 +467,7 @@ Deno.serve(async (req) => {
     const uniq = Array.from(new Set(warnings.map((w) => w.replace(/\d{4}-\d\d-\d\d/g, "…")))).slice(0, 4);
     const message = [
       `${recent.activities} activit${recent.activities === 1 ? "y" : "ies"}, ${recent.days} days and ${recent.nights} nights refreshed`,
-      ticked ? `${ticked} run session${ticked === 1 ? "" : "s"} ticked` : "",
+      ticked ? `${ticked} session${ticked === 1 ? "" : "s"} ticked (runs and stairs)` : "",
       filled ? `${filled} weigh-in${filled === 1 ? "" : "s"} filled in` : "",
       state.backfill_done ? "all history loaded" : `history loaded back to ${nice(cursor)}`,
       limited ? "Garmin asked for a pause, history continues next run" : "",

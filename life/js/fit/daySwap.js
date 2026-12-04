@@ -18,12 +18,14 @@ export function sourcesFor(dates, swaps){
 }
 
 // The planned session a date effectively shows after swaps (or null).
+// planByDate maps a date to a plan row or, since 2026-12-04, to its rows (Wednesday: lift + stair climber).
 export function effectiveDay(date, sources, planByDate){
   return planByDate[sources[date] || date] || null;
 }
 
 export function sessionLabel(day){
-  return day ? day.session : 'Nothing planned';
+  const rows = (Array.isArray(day) ? day : [day]).filter(Boolean);
+  return rows.length ? rows.map((r) => r.session).join(' + ') : 'Nothing planned';
 }
 
 // Swap what dates a and b show, persist, and return the new swap rows for the week.

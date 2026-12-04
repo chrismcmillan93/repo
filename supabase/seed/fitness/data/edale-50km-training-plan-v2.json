@@ -30,7 +30,11 @@
   "finisher",
   "venue_hint",
   "optional",
-  "load_label"
+  "load_label",
+  "time_of_day",
+  "min_gap_hours",
+  "hevy_routine",
+  "session_order"
  ],
  "enums": {
   "type": [
@@ -40,7 +44,8 @@
    "rest",
    "travel",
    "walk",
-   "hike_or_run"
+   "hike_or_run",
+   "stair"
   ],
   "kind": [
    "easy",
@@ -74,6 +79,10 @@
    "Moderate",
    "Moderate-High",
    "High"
+  ],
+  "time_of_day": [
+   "AM",
+   "PM"
   ]
  },
  "changes_from_v1": [
@@ -415,7 +424,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w01-tue",
@@ -434,7 +447,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w01-wed",
@@ -453,7 +470,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w01-thu",
@@ -472,7 +493,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w01-fri",
@@ -491,7 +516,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w01-sat",
@@ -510,7 +539,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w01-sun",
@@ -529,7 +562,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 13,
@@ -564,7 +601,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w02-tue",
@@ -583,7 +624,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w02-wed",
@@ -602,7 +647,34 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w02-wed-pm",
+     "date": "2026-12-09",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 15,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w02-thu",
@@ -621,7 +693,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w02-fri",
@@ -640,7 +716,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w02-sat",
@@ -659,7 +739,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w02-sun",
@@ -678,7 +762,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 15.0,
@@ -713,7 +801,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w03-tue",
@@ -732,7 +824,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w03-wed",
@@ -748,10 +844,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 15 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w03-wed-pm",
+     "date": "2026-12-16",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 15,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w03-thu",
@@ -770,7 +893,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w03-fri",
@@ -789,7 +916,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w03-sat",
@@ -808,7 +939,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w03-sun",
@@ -827,7 +962,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 16.5,
@@ -862,7 +1001,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w04-tue",
@@ -881,7 +1024,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w04-wed",
@@ -897,10 +1044,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 15 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w04-wed-pm",
+     "date": "2026-12-23",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 15,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w04-thu",
@@ -919,7 +1093,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w04-fri",
@@ -938,7 +1116,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w04-sat",
@@ -957,7 +1139,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w04-sun",
@@ -976,7 +1162,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 17.5,
@@ -1011,7 +1201,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w05-tue",
@@ -1030,7 +1224,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w05-wed",
@@ -1046,10 +1244,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 10 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w05-wed-pm",
+     "date": "2026-12-30",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 10,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w05-thu",
@@ -1068,7 +1293,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w05-fri",
@@ -1087,7 +1316,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w05-sat",
@@ -1106,7 +1339,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w05-sun",
@@ -1125,7 +1362,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 13,
@@ -1160,7 +1401,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w06-tue",
@@ -1179,7 +1424,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w06-wed",
@@ -1198,7 +1447,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w06-thu",
@@ -1217,7 +1470,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w06-fri",
@@ -1236,7 +1493,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w06-sat",
@@ -1255,7 +1516,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w06-sun",
@@ -1274,7 +1539,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 21.6,
@@ -1309,7 +1578,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w07-tue",
@@ -1328,7 +1601,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w07-wed",
@@ -1344,10 +1621,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 15 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w07-wed-pm",
+     "date": "2027-01-13",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 15,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w07-thu",
@@ -1366,7 +1670,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w07-fri",
@@ -1385,7 +1693,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w07-sat",
@@ -1404,7 +1716,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w07-sun",
@@ -1423,7 +1739,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 15.5,
@@ -1458,7 +1778,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w08-tue",
@@ -1477,7 +1801,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w08-wed",
@@ -1493,10 +1821,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w08-wed-pm",
+     "date": "2027-01-20",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w08-thu",
@@ -1515,7 +1870,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w08-fri",
@@ -1534,7 +1893,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w08-sat",
@@ -1553,7 +1916,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w08-sun",
@@ -1572,7 +1939,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 18.5,
@@ -1607,7 +1978,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w09-tue",
@@ -1626,7 +2001,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w09-wed",
@@ -1642,10 +2021,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 15 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w09-wed-pm",
+     "date": "2027-01-27",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 15,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w09-thu",
@@ -1664,7 +2070,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w09-fri",
@@ -1683,7 +2093,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w09-sat",
@@ -1702,7 +2116,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w09-sun",
@@ -1721,7 +2139,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 15.0,
@@ -1756,7 +2178,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w10-tue",
@@ -1775,7 +2201,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w10-wed",
@@ -1791,10 +2221,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w10-wed-pm",
+     "date": "2027-02-03",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w10-thu",
@@ -1813,7 +2270,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w10-fri",
@@ -1832,7 +2293,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w10-sat",
@@ -1851,7 +2316,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w10-sun",
@@ -1870,7 +2339,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 20,
@@ -1905,7 +2378,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w11-tue",
@@ -1924,7 +2401,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w11-wed",
@@ -1940,10 +2421,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w11-wed-pm",
+     "date": "2027-02-10",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w11-thu",
@@ -1962,7 +2470,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w11-fri",
@@ -1981,7 +2493,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w11-sat",
@@ -2000,7 +2516,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w11-sun",
@@ -2019,7 +2539,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 21.5,
@@ -2054,7 +2578,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w12-tue",
@@ -2073,7 +2601,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w12-wed",
@@ -2089,10 +2621,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w12-wed-pm",
+     "date": "2027-02-17",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w12-thu",
@@ -2111,7 +2670,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w12-fri",
@@ -2130,7 +2693,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w12-sat",
@@ -2149,7 +2716,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w12-sun",
@@ -2168,7 +2739,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 22.5,
@@ -2203,7 +2778,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w13-tue",
@@ -2222,7 +2801,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w13-wed",
@@ -2238,10 +2821,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 15 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w13-wed-pm",
+     "date": "2027-02-24",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 15,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w13-thu",
@@ -2260,7 +2870,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w13-fri",
@@ -2279,7 +2893,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w13-sat",
@@ -2298,7 +2916,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w13-sun",
@@ -2317,7 +2939,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 16.5,
@@ -2352,7 +2978,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w14-tue",
@@ -2371,7 +3001,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w14-wed",
@@ -2390,7 +3024,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w14-thu",
@@ -2409,7 +3047,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w14-fri",
@@ -2428,7 +3070,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w14-sat",
@@ -2447,7 +3093,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w14-sun",
@@ -2466,7 +3116,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 21.9,
@@ -2501,7 +3155,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w15-tue",
@@ -2520,7 +3178,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w15-wed",
@@ -2536,10 +3198,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min: 4 x 3 min at RPE 6-7, 2 min easy between (replaces hill reps)",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w15-wed-pm",
+     "date": "2027-03-10",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "4 x 3 min at RPE 6-7, 2 min easy between (replaces hill reps)",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Moderate",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w15-thu",
@@ -2558,7 +3247,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w15-fri",
@@ -2577,7 +3270,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w15-sat",
@@ -2596,7 +3293,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w15-sun",
@@ -2615,7 +3316,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 22.5,
@@ -2650,7 +3355,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w16-tue",
@@ -2669,7 +3378,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w16-wed",
@@ -2688,7 +3401,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w16-thu",
@@ -2707,7 +3424,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w16-fri",
@@ -2726,7 +3447,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "None"
+     "load_label": "None",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w16-sat",
@@ -2745,7 +3470,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w16-sun",
@@ -2764,7 +3493,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 20.0,
@@ -2799,7 +3532,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w17-tue",
@@ -2818,7 +3555,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w17-wed",
@@ -2834,10 +3575,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 15 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w17-wed-pm",
+     "date": "2027-03-24",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 15,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w17-thu",
@@ -2856,7 +3624,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w17-fri",
@@ -2875,7 +3647,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w17-sat",
@@ -2894,7 +3670,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w17-sun",
@@ -2913,7 +3693,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 23.5,
@@ -2948,7 +3732,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w18-tue",
@@ -2967,7 +3755,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w18-wed",
@@ -2983,10 +3775,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min: 4 x 3 min at RPE 6-7, 2 min easy between (replaces hill reps)",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w18-wed-pm",
+     "date": "2027-03-31",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "4 x 3 min at RPE 6-7, 2 min easy between (replaces hill reps)",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Moderate",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w18-thu",
@@ -3005,7 +3824,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w18-fri",
@@ -3024,7 +3847,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w18-sat",
@@ -3043,7 +3870,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w18-sun",
@@ -3062,7 +3893,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 26.0,
@@ -3097,7 +3932,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w19-tue",
@@ -3116,7 +3955,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w19-wed",
@@ -3132,10 +3975,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min: 4 x 3 min at RPE 6-7, 2 min easy between (replaces hill reps)",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w19-wed-pm",
+     "date": "2027-04-07",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "4 x 3 min at RPE 6-7, 2 min easy between (replaces hill reps)",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Moderate",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w19-thu",
@@ -3154,7 +4024,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w19-fri",
@@ -3173,7 +4047,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w19-sat",
@@ -3192,7 +4070,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w19-sun",
@@ -3211,7 +4093,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 27.0,
@@ -3246,7 +4132,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w20-tue",
@@ -3265,7 +4155,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w20-wed",
@@ -3281,10 +4175,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 15 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w20-wed-pm",
+     "date": "2027-04-14",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 15,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w20-thu",
@@ -3303,7 +4224,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w20-fri",
@@ -3322,7 +4247,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w20-sat",
@@ -3341,7 +4270,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w20-sun",
@@ -3360,7 +4293,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 17.0,
@@ -3395,7 +4332,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w21-tue",
@@ -3414,7 +4355,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w21-wed",
@@ -3433,7 +4378,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w21-thu",
@@ -3452,7 +4401,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w21-fri",
@@ -3471,7 +4424,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "None"
+     "load_label": "None",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w21-sat",
@@ -3490,7 +4447,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w21-sun",
@@ -3509,7 +4470,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 33.7,
@@ -3544,7 +4509,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w22-tue",
@@ -3563,7 +4532,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w22-wed",
@@ -3582,7 +4555,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w22-thu",
@@ -3601,7 +4578,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w22-fri",
@@ -3620,7 +4601,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w22-sat",
@@ -3639,7 +4624,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w22-sun",
@@ -3658,7 +4647,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 11.0,
@@ -3693,7 +4686,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w23-tue",
@@ -3712,7 +4709,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w23-wed",
@@ -3728,10 +4729,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 15 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w23-wed-pm",
+     "date": "2027-05-05",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 15,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w23-thu",
@@ -3750,7 +4778,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w23-fri",
@@ -3769,7 +4801,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w23-sat",
@@ -3788,7 +4824,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w23-sun",
@@ -3807,7 +4847,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 15.5,
@@ -3842,7 +4886,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w24-tue",
@@ -3861,7 +4909,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w24-wed",
@@ -3880,7 +4932,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w24-thu",
@@ -3899,7 +4955,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w24-fri",
@@ -3918,7 +4978,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "None"
+     "load_label": "None",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w24-sat",
@@ -3937,7 +5001,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "None"
+     "load_label": "None",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w24-sun",
@@ -3956,7 +5024,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 7.0,
@@ -3991,7 +5063,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w25-tue",
@@ -4010,7 +5086,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w25-wed",
@@ -4026,10 +5106,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Optional hotel stair climber or incline walk 20 min, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w25-wed-pm",
+     "date": "2027-05-19",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5 (stair climber or incline walk)",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": "hotel",
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w25-thu",
@@ -4048,7 +5155,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w25-fri",
@@ -4067,7 +5178,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "None"
+     "load_label": "None",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w25-sat",
@@ -4086,7 +5201,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w25-sun",
@@ -4105,7 +5224,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "None"
+     "load_label": "None",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 10,
@@ -4140,7 +5263,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w26-tue",
@@ -4159,7 +5286,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w26-wed",
@@ -4175,10 +5306,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Optional hotel stair climber or incline walk 20 min, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w26-wed-pm",
+     "date": "2027-05-26",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5 (stair climber or incline walk)",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": "hotel",
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w26-thu",
@@ -4197,7 +5355,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w26-fri",
@@ -4216,7 +5378,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "None"
+     "load_label": "None",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w26-sat",
@@ -4235,7 +5401,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "None"
+     "load_label": "None",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w26-sun",
@@ -4254,7 +5424,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 6.5,
@@ -4289,7 +5463,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w27-tue",
@@ -4308,7 +5486,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w27-wed",
@@ -4324,10 +5506,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 15 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w27-wed-pm",
+     "date": "2027-06-02",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 15,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w27-thu",
@@ -4346,7 +5555,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w27-fri",
@@ -4365,7 +5578,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w27-sat",
@@ -4384,7 +5601,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w27-sun",
@@ -4403,7 +5624,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 12.5,
@@ -4438,7 +5663,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w28-tue",
@@ -4457,7 +5686,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w28-wed",
@@ -4473,10 +5706,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w28-wed-pm",
+     "date": "2027-06-09",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w28-thu",
@@ -4495,7 +5755,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w28-fri",
@@ -4514,7 +5778,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w28-sat",
@@ -4533,7 +5801,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w28-sun",
@@ -4552,7 +5824,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 16.5,
@@ -4587,7 +5863,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w29-tue",
@@ -4606,7 +5886,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w29-wed",
@@ -4622,10 +5906,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w29-wed-pm",
+     "date": "2027-06-16",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w29-thu",
@@ -4644,7 +5955,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w29-fri",
@@ -4663,7 +5978,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w29-sat",
@@ -4682,7 +6001,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w29-sun",
@@ -4701,7 +6024,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 19.5,
@@ -4736,7 +6063,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w30-tue",
@@ -4755,7 +6086,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w30-wed",
@@ -4771,10 +6106,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w30-wed-pm",
+     "date": "2027-06-23",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w30-thu",
@@ -4793,7 +6155,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w30-fri",
@@ -4812,7 +6178,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w30-sat",
@@ -4831,7 +6201,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w30-sun",
@@ -4850,7 +6224,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 22,
@@ -4885,7 +6263,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w31-tue",
@@ -4904,7 +6286,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w31-wed",
@@ -4920,10 +6306,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 15 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w31-wed-pm",
+     "date": "2027-06-30",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 15,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w31-thu",
@@ -4942,7 +6355,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w31-fri",
@@ -4961,7 +6378,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w31-sat",
@@ -4980,7 +6401,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w31-sun",
@@ -4999,7 +6424,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 18.8,
@@ -5034,7 +6463,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w32-tue",
@@ -5053,7 +6486,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w32-wed",
@@ -5069,10 +6506,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w32-wed-pm",
+     "date": "2027-07-07",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w32-thu",
@@ -5091,7 +6555,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w32-fri",
@@ -5110,7 +6578,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w32-sat",
@@ -5129,7 +6601,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w32-sun",
@@ -5148,7 +6624,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 24,
@@ -5183,7 +6663,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w33-tue",
@@ -5202,7 +6686,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w33-wed",
@@ -5218,10 +6706,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w33-wed-pm",
+     "date": "2027-07-14",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w33-thu",
@@ -5240,7 +6755,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w33-fri",
@@ -5259,7 +6778,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w33-sat",
@@ -5278,7 +6801,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w33-sun",
@@ -5297,7 +6824,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 26.5,
@@ -5332,7 +6863,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w34-tue",
@@ -5351,7 +6886,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w34-wed",
@@ -5367,10 +6906,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w34-wed-pm",
+     "date": "2027-07-21",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w34-thu",
@@ -5389,7 +6955,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w34-fri",
@@ -5408,7 +6978,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w34-sat",
@@ -5427,7 +7001,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w34-sun",
@@ -5446,7 +7024,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 27,
@@ -5481,7 +7063,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w35-tue",
@@ -5500,7 +7086,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w35-wed",
@@ -5516,10 +7106,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 15 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w35-wed-pm",
+     "date": "2027-07-28",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 15,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w35-thu",
@@ -5538,7 +7155,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w35-fri",
@@ -5557,7 +7178,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w35-sat",
@@ -5576,7 +7201,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w35-sun",
@@ -5595,7 +7224,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 19,
@@ -5630,7 +7263,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w36-tue",
@@ -5649,7 +7286,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w36-wed",
@@ -5665,10 +7306,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w36-wed-pm",
+     "date": "2027-08-04",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w36-thu",
@@ -5687,7 +7355,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w36-fri",
@@ -5706,7 +7378,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w36-sat",
@@ -5725,7 +7401,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w36-sun",
@@ -5744,7 +7424,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 28,
@@ -5779,7 +7463,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w37-tue",
@@ -5798,7 +7486,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w37-wed",
@@ -5814,10 +7506,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w37-wed-pm",
+     "date": "2027-08-11",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w37-thu",
@@ -5836,7 +7555,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w37-fri",
@@ -5855,7 +7578,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w37-sat",
@@ -5874,7 +7601,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w37-sun",
@@ -5893,7 +7624,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 29,
@@ -5928,7 +7663,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w38-tue",
@@ -5947,7 +7686,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w38-wed",
@@ -5963,10 +7706,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 20 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w38-wed-pm",
+     "date": "2027-08-18",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 20,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w38-thu",
@@ -5985,7 +7755,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w38-fri",
@@ -6004,7 +7778,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w38-sat",
@@ -6023,7 +7801,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w38-sun",
@@ -6042,7 +7824,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 30,
@@ -6077,7 +7863,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w39-tue",
@@ -6096,7 +7886,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w39-wed",
@@ -6112,10 +7906,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 15 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w39-wed-pm",
+     "date": "2027-08-25",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 15,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w39-thu",
@@ -6134,7 +7955,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w39-fri",
@@ -6153,7 +7978,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w39-sat",
@@ -6172,7 +8001,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w39-sun",
@@ -6191,7 +8024,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 31,
@@ -6226,7 +8063,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate-High"
+     "load_label": "Moderate-High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w40-tue",
@@ -6245,7 +8086,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w40-wed",
@@ -6261,10 +8106,37 @@
      "distance_km": null,
      "duration_min": null,
      "time_cap_min": null,
-     "finisher": "Stair climber 10 min after the lift, RPE 4-5",
+     "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": "AM",
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
+    },
+    {
+     "day_id": "w40-wed-pm",
+     "date": "2027-09-01",
+     "dow": "Wed",
+     "type": "stair",
+     "session": "Stair climber",
+     "legacy_session": null,
+     "kind": null,
+     "mode": null,
+     "effort": "RPE 4-5",
+     "distance_miles": null,
+     "distance_km": null,
+     "duration_min": 10,
+     "time_cap_min": 20,
+     "finisher": null,
+     "venue_hint": null,
+     "optional": true,
+     "load_label": "Low",
+     "time_of_day": "PM",
+     "min_gap_hours": 6,
+     "hevy_routine": "V2 Stair",
+     "session_order": 2
     },
     {
      "day_id": "w40-thu",
@@ -6283,7 +8155,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w40-fri",
@@ -6302,7 +8178,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w40-sat",
@@ -6321,7 +8201,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w40-sun",
@@ -6340,7 +8224,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 18,
@@ -6375,7 +8263,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w41-tue",
@@ -6394,7 +8286,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w41-wed",
@@ -6413,7 +8309,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w41-thu",
@@ -6432,7 +8332,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w41-fri",
@@ -6451,7 +8355,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low-Moderate"
+     "load_label": "Low-Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w41-sat",
@@ -6470,7 +8378,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w41-sun",
@@ -6489,7 +8401,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": true,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 15.0,
@@ -6524,7 +8440,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w42-tue",
@@ -6543,7 +8463,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w42-wed",
@@ -6562,7 +8486,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w42-thu",
@@ -6581,7 +8509,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Moderate"
+     "load_label": "Moderate",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w42-fri",
@@ -6600,7 +8532,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "None"
+     "load_label": "None",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w42-sat",
@@ -6619,7 +8555,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "Low"
+     "load_label": "Low",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     },
     {
      "day_id": "w42-sun",
@@ -6638,7 +8578,11 @@
      "finisher": null,
      "venue_hint": null,
      "optional": false,
-     "load_label": "High"
+     "load_label": "High",
+     "time_of_day": null,
+     "min_gap_hours": null,
+     "hevy_routine": null,
+     "session_order": 1
     }
    ],
    "run_miles": 37.1,
@@ -6649,5 +8593,6 @@
    "notes": "RACE WEEK. Mon 13 Sep light lift only, no lower-body loading. Friday rest. Sat shakeout with 3 x 20 s strides.",
    "weight_target_kg_monday": null
   }
- ]
+ ],
+ "stair_sessions_note": "2026-12-04: the stair climber is its own Wednesday PM session (type stair, day_id <wNN-wed>-pm), not a finisher on Full Body #2. At least 6 h after the lift, capped at 20 min, optional (drop first in a busy week), Hevy routine \"V2 Stair\". Matches migration 20261204100200_fitness_plan_stair_sessions."
 }

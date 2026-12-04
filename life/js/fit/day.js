@@ -13,6 +13,7 @@ import { startOfWeek, endOfWeek, dateRange, formatDayLabel } from './utils.js';
 import { bar, wire, options } from '../ui.js';
 import { garmin, dayHtml as garminDayHtml, distance as garminDistance } from './garmin.js';
 import { runCheck } from '../runmatch.js';
+import { stairMatch, STAIR_TICK } from '../sessions.js';
 
 let templatesCache = null;
 export async function liftTemplates(){
@@ -24,7 +25,10 @@ async function loadSwap(date){
   const dates = dateRange(startOfWeek(date), endOfWeek(date));
   const [planDays, swaps] = await Promise.all([db.planDays.listRange('v2', dates[0], dates[6]), db.daySwaps.listRange(userId(), dates[0], dates[6])]);
   if (!planDays.length) return null;
-  return { dates, swaps, planByDate: Object.fromEntries(planDays.map((p) => [p.date, p])) };
+  // A date can hold more than one session (Wednesday: lift AM + stair climber PM), so each date maps to its rows in order.
+  const planByDate = {};
+  planDays.slice().sort((a, b) => (a.session_order || 1) - (b.session_order || 1)).forEach((p) => { (planByDate[p.date] = planByDate[p.date] || []).push(p); });
+  return { dates, swaps, planByDate };
 }
 
 async function loadDay(date){
@@ -44,7 +48,7 @@ async function loadDay(date){
   }
   return {
     bundle, nut, tpls, day, weightInfo, weightSource: (logRows[0] || {}).weight_source || null,
-    garmin: { acts, ticked: ticks.length ? ticks[0].activity_id : null },
+    garmin: { acts, ticked: (ticks.find((t) => (t.item_id || 'session:run') === 'session:run') || {}).activity_id ?? null, stairTicked: ticks.some((t) => t.item_id === STAIR_TICK) },
     hevy: { workouts: hevyWk.filter((w) => londonDay(w.start_time) === date), ticked: hevyTicks.length > 0 },
     checks: { ...(bundle.checks || {}) },
     picks: bundle.picks || { weights: false, cardio: false },
@@ -109,27 +113,44 @@ function garminFlagHtml(c, sessions){
 function sessionHtml(s, c, compact){
   const d = s.plan_day || {};
   const id = `session:${s.session_type}`;
+  const stair = s.session_type === 'stair';
   const chips = [
+    d.time_of_day || '',
+    stair && d.duration_min ? `${d.duration_min} min` : '',
     s.session_type === 'lift' && d.mode ? `Mode: ${d.mode}` : '',
     d.time_cap_min ? `Time cap ${d.time_cap_min} min` : '',
     d.load_label ? `Load: ${d.load_label}` : '',
-    d.optional ? 'Optional' : '',
+    d.optional && !stair ? 'Optional' : '',
     s.source === 'pick' ? 'Your pick' : ''
   ].filter(Boolean);
   const lines = [
     d.effort && d.effort !== 'See session' ? d.effort : '',
     d.finisher ? `Stair finisher: ${d.finisher}` : '',
-    d.venue_hint || '',
+    stair && d.venue_hint === 'hotel' ? 'In the hotel gym: stair climber, or an incline walk if there is none.' : (d.venue_hint || ''),
+    stair && d.min_gap_hours ? `Evening, at least ${d.min_gap_hours} h after the morning lift.` : '',
+    stair && d.hevy_routine ? `Hevy routine: ${d.hevy_routine}` : '',
     !compact && s.session_type === 'lift' && d.mode_description ? d.mode_description : ''
   ].filter(Boolean);
   const tpl = s.session_type === 'lift' ? c.tpls.find((t) => t.name === s.title) : null;
-  return `<div class="sess">
+  return `<div class="sess${stair ? ' sess-stair' : ''}">
+    ${stair && d.optional ? '<p class="sess-opt"><span class="pill warn">Optional</span> Drop this first in a busy week.</p>' : ''}
     <label class="row ${c.checks[id] ? 'done' : ''}"><input type="checkbox" data-act="tick" data-id="${id}" ${c.checks[id] ? 'checked' : ''}>
       <span class="rt"><span class="rtitle"><b>${esc(s.title)}</b></span>
       <span class="rmeta">${chips.map((x) => `<span class="pill">${esc(x)}</span>`).join('')}</span></span></label>
     ${lines.map((l) => `<p class="hint">${esc(l)}</p>`).join('')}
+    ${stair ? stairFlagHtml(c, d) : ''}
     ${exercisesHtml(tpl)}
   </div>`;
+}
+
+// What Garmin has for a planned stair session (the same rule garmin-sync ticks by: js/sessions.js stairMatch).
+function stairFlagHtml(c, d){
+  const hit = stairMatch(c.garmin.acts, d);
+  if (!hit) return '';
+  const mins = Math.round(Number(hit.duration_s) / 60);
+  if (c.garmin.stairTicked && c.checks[STAIR_TICK]) return `<p class="hint"><span class="pill good">Ticked from Garmin</span> ${mins} min of ${esc(String(hit.type_key).replace(/_/g, ' '))}.</p>`;
+  if (c.checks[STAIR_TICK]) return '';
+  return `<p class="hint">Garmin has ${mins} min of ${esc(String(hit.type_key).replace(/_/g, ' '))}. It ticks this on the next sync (every half hour).</p>`;
 }
 
 function pickerHtml(c, hasPlanned){
