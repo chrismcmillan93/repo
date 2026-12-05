@@ -16,6 +16,7 @@ import * as store from '../store.js';
 import { endInBreak } from '../away.js';
 import { garminPrefs, garminCommitments } from './garmin.js';
 import { planWeeks } from './week.js';
+import { trainingCounts } from '../sessions.js';
 
 // A goal fed from the Books tab (auto_source 'books_finished', a numeric goal such as "Read or listen to 12 books") takes its
 // current value from the number of books finished since the goal started. Audiobooks count the same. Never throws.
@@ -63,10 +64,9 @@ async function runSyncFit(weekStart, goalRows){
       planWeeks()
     ]);
     const on = checks.filter((c) => c.is_checked);
-    const trained = new Set(on.filter((c) => /^session:(?!rest)/.test(c.item_id)).map((c) => c.log_date));
-    const picked = new Set(on.filter((c) => c.item_id.startsWith('pick:')).map((c) => c.log_date));
-    const planned = new Set(planDays.filter((d) => ['lift', 'run', 'race', 'hike_or_run'].includes(d.type) && !d.optional).map((d) => d.date));
-    const trainTarget = new Set([...planned, ...picked, ...trained]).size;
+    // Per session, not per date: Wednesday's lift and stair climber are two (js/sessions.js).
+    const counts = trainingCounts(planDays, checks);
+    const trainTarget = counts.target;
 
     let mealDays = 0;
     const inPlan = inNutritionPlan(nut, weekStart) || inNutritionPlan(nut, weekEnd);
@@ -83,7 +83,7 @@ async function runSyncFit(weekStart, goalRows){
 
     const goalFor = (src) => (goalRows.find((g) => g.auto_source === src && g.status === 'active') || {}).id || null;
     const rows = [
-      ['fit_training', 'Training sessions done', trainTarget, trained.size, goalFor('fitness_training')],
+      ['fit_training', 'Training sessions done', trainTarget, counts.done, goalFor('fitness_training')],
       ['fit_meals', 'Days with every meal eaten', inPlan ? 7 : 0, mealDays, goalFor('fitness_weight')],
       ['fit_weigh', 'Morning weigh-ins', 7, weighed, goalFor('fitness_weight')]
     ].filter((r) => r[2] > 0);
@@ -118,8 +118,8 @@ async function runSyncFit(weekStart, goalRows){
       }));
     }
     // Training goals count as moving whenever a session was done this week.
-    if (trained.size) {
-      await Promise.all(goalRows.filter((g) => g.auto_source === 'fitness_training' && g.last_progress_on !== today && trained.has(today)).map((g) => {
+    if (counts.done) {
+      await Promise.all(goalRows.filter((g) => g.auto_source === 'fitness_training' && g.last_progress_on !== today && counts.trainedDates.has(today)).map((g) => {
         g.last_progress_on = today;
         return store.goals.set(g.id, { last_progress_on: today });
       }));

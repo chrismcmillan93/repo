@@ -161,6 +161,8 @@ form.add.wrapf, .wrapf { display: flex; gap: 8px; flex-wrap: wrap; align-items: 
 /* health: day */
 .fitday { display: flex; flex-direction: column; gap: 10px }
 .sess { display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line) }
+.sess-stair { border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 4px }
+.sess-opt { margin: 0; font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center }
 .drop > summary { cursor: pointer; font-weight: 600; padding: 4px 0; list-style-position: inside }
 .drop[open] > summary { margin-bottom: 6px }
 .exlist { display: flex; flex-direction: column; gap: 8px; counter-reset: ex }
@@ -201,6 +203,7 @@ table.plan tr.past { color: var(--muted) }
 table.plan td.today { outline: 2px solid var(--accent); outline-offset: -2px }
 .pd { display: block }
 .pd.t-lift { color: var(--muted) }
+.pd.t-stair { color: var(--muted); font-style: italic }
 .pd.t-race { color: var(--warn); font-weight: 700 }
 .pd.t-rest, .pd.t-travel { color: var(--muted); opacity: .75 }
 
